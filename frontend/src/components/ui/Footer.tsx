@@ -18,14 +18,14 @@ export function Footer() {
             </span>
           </div>
           <p className="text-xs text-craie/60 leading-relaxed font-sans">
-            La plateforme sportive de référence pour réserver vos terrains et gérer vos matchs en toute simplicité.
+            Plateforme de réservation des terrains municipaux de la Commune de Taroudant pour les capitaines d&apos;équipes.
           </p>
         </div>
 
         {(contactEmail || contactPhone) && (
           <div className="rounded-2xl border border-craie/10 bg-encre/40 p-4 space-y-2 backdrop-blur-md">
             <p className="font-mono text-xs font-bold uppercase tracking-wider text-vert-projecteur">
-              Espace Propriétaires & Gérants
+              Commune de Taroudant
             </p>
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs font-mono text-craie/80">
               {contactEmail && (
@@ -52,7 +52,7 @@ export function Footer() {
 
         <div className="text-xs font-mono text-craie/40 space-y-1">
           <p>© {new Date().getFullYear()} FootBook. Tous droits réservés.</p>
-          <p className="text-[11px] text-craie/30">Conçu pour les clubs & passionnés de football</p>
+          <p className="text-[11px] text-craie/30">Commune de Taroudant · Terrains & Matchs</p>
         </div>
       </div>
     </footer>

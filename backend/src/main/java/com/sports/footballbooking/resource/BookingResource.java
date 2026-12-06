@@ -43,13 +43,10 @@ public class BookingResource {
     }
 
     @GET
-    @Path("/manager")
-    @RolesAllowed("FIELD_MANAGER")
-    public List<BookingResponse> getManagerBookings(
-            @Context SecurityContext sec,
-            @QueryParam("status") Booking.BookingStatus status) {
-        UUID managerId = UUID.fromString(sec.getUserPrincipal().getName());
-        return bookingService.getManagerBookings(managerId, status);
+    @Path("/admin")
+    @RolesAllowed("ADMIN")
+    public List<BookingResponse> getAdminBookings(@QueryParam("status") Booking.BookingStatus status) {
+        return bookingService.getAdminBookings(status);
     }
 
     @GET
@@ -62,7 +59,7 @@ public class BookingResource {
 
     @PATCH
     @Path("/{id}/confirm")
-    @RolesAllowed({"FIELD_MANAGER", "ADMIN"})
+    @RolesAllowed("ADMIN")
     public BookingResponse confirmBooking(@PathParam("id") UUID id, @Context SecurityContext sec) {
         UUID callerId = UUID.fromString(sec.getUserPrincipal().getName());
         boolean isAdmin = sec.isUserInRole("ADMIN");
@@ -71,7 +68,7 @@ public class BookingResource {
 
     @PATCH
     @Path("/{id}/reject")
-    @RolesAllowed({"FIELD_MANAGER", "ADMIN"})
+    @RolesAllowed("ADMIN")
     public BookingResponse rejectBooking(@PathParam("id") UUID id, @Context SecurityContext sec, @Valid RejectBookingRequest req) {
         UUID callerId = UUID.fromString(sec.getUserPrincipal().getName());
         boolean isAdmin = sec.isUserInRole("ADMIN");

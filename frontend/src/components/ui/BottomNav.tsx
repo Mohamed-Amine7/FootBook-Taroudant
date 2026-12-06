@@ -20,23 +20,16 @@ function BottomNavContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab");
-  const { isAuthenticated, isManager, isAdmin } = useAuth();
+  const { isAuthenticated, isAdmin } = useAuth();
 
   let navItems: { href: string; icon: any; label: string }[] = [];
 
   if (isAdmin) {
     navItems = [
-      { href: "/admin?tab=users", icon: Users, label: "Users" },
       { href: "/admin?tab=fields", icon: SoccerBall, label: "Terrains" },
+      { href: "/admin?tab=bookings", icon: CalendarCheck, label: "Résas" },
+      { href: "/admin?tab=users", icon: Users, label: "Users" },
       { href: "/admin?tab=stats", icon: ChartBar, label: "Stats" },
-      { href: "/profil", icon: User, label: "Profil" },
-    ];
-  } else if (isManager) {
-    navItems = [
-      { href: "/dashboard?tab=overview", icon: ChartBar, label: "Dashboard" },
-      { href: "/dashboard?tab=fields", icon: SoccerBall, label: "Terrains" },
-      { href: "/dashboard?tab=bookings", icon: CalendarCheck, label: "Résas" },
-      { href: "/profil", icon: User, label: "Profil" },
     ];
   } else if (isAuthenticated) {
     navItems = [
@@ -62,8 +55,7 @@ function BottomNavContent() {
     const targetTab = new URLSearchParams(query).get("tab");
     if (currentTab === targetTab) return true;
     if (!currentTab) {
-      if (path === "/admin" && targetTab === "users") return true;
-      if (path === "/dashboard" && targetTab === "overview") return true;
+      if (path === "/admin" && targetTab === "fields") return true;
     }
     return false;
   };
@@ -85,8 +77,6 @@ function BottomNavContent() {
                 active
                   ? isAdmin
                     ? "text-jaune-carton bg-encre/60"
-                    : isManager
-                    ? "text-orange-sifflet bg-encre/60"
                     : "text-vert-projecteur bg-encre/40"
                   : "text-craie/40 hover:text-craie/70"
               )}

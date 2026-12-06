@@ -1,7 +1,6 @@
 package com.sports.footballbooking.service;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
-import com.sports.footballbooking.dto.CreateFieldManagerRequest;
 import com.sports.footballbooking.dto.CreatedUserResponse;
 import com.sports.footballbooking.dto.UpdatePasswordRequest;
 import com.sports.footballbooking.dto.UpdateProfileRequest;
@@ -71,32 +70,6 @@ public class UserService {
         return userRepository.findByRole(role).stream()
                 .map(UserResponse::from)
                 .toList();
-    }
-
-    @Transactional
-    public CreatedUserResponse createFieldManager(CreateFieldManagerRequest req) {
-        String email = req.email().trim().toLowerCase();
-        if (userRepository.existsByEmail(email)) {
-            throw new ClientErrorException("Un compte avec cet email existe déjà", Response.Status.CONFLICT);
-        }
-
-        String tempPassword = generateTemporaryPassword();
-        String passwordHash = BCrypt.withDefaults().hashToString(12, tempPassword.toCharArray());
-
-        User user = new User(
-                email,
-                passwordHash,
-                req.firstName().trim(),
-                req.lastName().trim(),
-                req.phone() != null && !req.phone().isBlank() ? req.phone().trim() : null,
-                User.Role.FIELD_MANAGER
-        );
-        user.setStatus(User.Status.ACTIVE);
-        user.setMustChangePassword(true);
-
-        userRepository.persist(user);
-
-        return new CreatedUserResponse(UserResponse.from(user), tempPassword);
     }
 
     @Transactional

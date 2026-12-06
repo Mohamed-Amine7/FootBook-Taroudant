@@ -57,8 +57,6 @@ function RegisterContent() {
         router.replace(redirectTarget);
       } else if (user.role === "ADMIN") {
         router.replace("/admin");
-      } else if (user.role === "FIELD_MANAGER") {
-        router.replace("/dashboard");
       } else {
         router.replace("/terrains");
       }
@@ -171,7 +169,7 @@ function RegisterContent() {
                 {[
                   "Réservation instantanée de créneaux",
                   "Création et composition de votre propre équipe",
-                  "Invitations de coéquipiers et défis amicaux",
+                  "Organisation de matchs entre capitaines d'équipes",
                   "Historique et gestion des matchs planifiés",
                 ].map((item, idx) => (
                   <div key={idx} className="flex items-center gap-2.5 text-xs font-mono text-craie/80">

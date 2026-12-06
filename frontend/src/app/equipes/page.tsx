@@ -8,8 +8,6 @@ import {
   Crown,
   Plus,
   CheckCircle,
-  XCircle,
-  EnvelopeSimple,
   WarningCircle,
   Trophy,
   ArrowRight,
@@ -19,15 +17,12 @@ import {
   getMyTeams,
   createTeam,
   uploadTeamLogo,
-  getMyInvitations,
-  acceptInvitation,
-  declineInvitation,
 } from "@/services/teams.service";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { TeamLogo } from "@/components/ui/TeamLogo";
 import { formatDate } from "@/lib/format";
-import type { Team, TeamInvitation } from "@/lib/types";
+import type { Team } from "@/lib/types";
 
 export default function TeamsPage() {
   const qc = useQueryClient();
@@ -44,11 +39,6 @@ export default function TeamsPage() {
   const { data: teams = [], isLoading: loadingTeams } = useQuery({
     queryKey: ["my-teams"],
     queryFn: getMyTeams,
-  });
-
-  const { data: invitations = [], isLoading: loadingInvitations } = useQuery({
-    queryKey: ["my-invitations"],
-    queryFn: getMyInvitations,
   });
 
   const createMut = useMutation({
@@ -79,31 +69,6 @@ export default function TeamsPage() {
     onError: (err: unknown) => {
       const msg = err instanceof Error ? err.message : "Erreur création équipe";
       setModalError(msg);
-      setFeedback({ text: msg, error: true });
-    },
-  });
-
-  const acceptMut = useMutation({
-    mutationFn: acceptInvitation,
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["my-invitations"] });
-      qc.invalidateQueries({ queryKey: ["my-teams"] });
-      setFeedback({ text: "Invitation acceptée !" });
-    },
-    onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Erreur acceptation";
-      setFeedback({ text: msg, error: true });
-    },
-  });
-
-  const declineMut = useMutation({
-    mutationFn: declineInvitation,
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["my-invitations"] });
-      setFeedback({ text: "Invitation refusée." });
-    },
-    onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Erreur refus";
       setFeedback({ text: msg, error: true });
     },
   });
@@ -157,54 +122,6 @@ export default function TeamsPage() {
             </div>
           )}
 
-          {/* Section Invitations Reçues */}
-          {invitations.length > 0 && (
-            <div className="rounded-3xl border border-orange-sifflet/40 bg-orange-sifflet/10 backdrop-blur-xl p-6 space-y-4 shadow-xl">
-              <div className="flex items-center gap-2.5">
-                <EnvelopeSimple size={22} weight="bold" className="text-orange-sifflet" />
-                <h2 className="font-display font-black text-xl uppercase tracking-wider text-craie">
-                  Invitations Reçues ({invitations.length})
-                </h2>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                {invitations.map((inv: TeamInvitation) => (
-                  <div
-                    key={inv.id}
-                    className="rounded-2xl border border-craie/10 bg-encre/90 p-4 flex items-center justify-between gap-4 shadow-lg"
-                  >
-                    <div>
-                      <div className="font-display font-black text-lg uppercase text-craie">
-                        {inv.teamName}
-                      </div>
-                      <div className="font-mono text-xs text-craie/50">
-                        Invité par {inv.invitedByName || "le capitaine"} · {formatDate(inv.createdAt)}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <Button
-                        size="sm"
-                        variant="primary"
-                        onClick={() => acceptMut.mutate(inv.id)}
-                        loading={acceptMut.isPending}
-                      >
-                        Accepter
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => declineMut.mutate(inv.id)}
-                        loading={declineMut.isPending}
-                        className="text-orange-sifflet hover:bg-orange-sifflet/20"
-                      >
-                        Refuser
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* Liste des Équipes */}
           {loadingTeams ? (
             <div className="text-center py-16 font-mono text-sm text-craie/40 animate-pulse">
@@ -217,7 +134,7 @@ export default function TeamsPage() {
                 Vous ne faites partie d'aucune équipe pour le moment.
               </p>
               <p className="font-sans text-xs text-craie/40 max-w-sm mx-auto">
-                Créez votre club dès maintenant pour inviter vos amis et organiser vos premières confrontations.
+                Créez votre équipe en tant que capitaine pour organiser vos matchs contre d&apos;autres équipes.
               </p>
               <Button variant="secondary" onClick={() => setShowCreateModal(true)}>
                 Créer une équipe

@@ -91,6 +91,14 @@ public class FieldRepository {
                 .getResultList();
     }
 
+    public List<Field> findAll() {
+        return em.createQuery(
+                        "SELECT f FROM Field f JOIN FETCH f.owner " +
+                        "LEFT JOIN FETCH f.reviewedBy " +
+                        "ORDER BY f.createdAt DESC", Field.class)
+                .getResultList();
+    }
+
     public List<Field> findByStatus(Field.FieldStatus status) {
         return em.createQuery(
                         "SELECT f FROM Field f JOIN FETCH f.owner " +

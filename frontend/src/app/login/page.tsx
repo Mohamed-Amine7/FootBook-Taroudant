@@ -49,8 +49,6 @@ function LoginContent() {
         router.replace(redirectTarget);
       } else if (user.role === "ADMIN") {
         router.replace("/admin");
-      } else if (user.role === "FIELD_MANAGER") {
-        router.replace("/dashboard");
       } else {
         router.replace("/terrains");
       }
@@ -91,8 +89,6 @@ function LoginContent() {
         router.push(redirectTarget);
       } else if (res.user.role === "ADMIN") {
         router.push("/admin");
-      } else if (res.user.role === "FIELD_MANAGER") {
-        router.push("/dashboard");
       } else {
         router.push("/terrains");
       }
@@ -144,7 +140,7 @@ function LoginContent() {
                 {[
                   "Disponibilités en temps réel sur les complexes agréés",
                   "Gestion d'équipes et défis entre joueurs",
-                  "Paiement direct sur place au gérant",
+                  "Paiement direct sur place auprès de la Commune",
                 ].map((perk, i) => (
                   <div key={i} className="flex items-center gap-2.5 text-xs font-mono text-craie/80">
                     <CheckCircle size={16} weight="fill" className="text-vert-projecteur shrink-0" />

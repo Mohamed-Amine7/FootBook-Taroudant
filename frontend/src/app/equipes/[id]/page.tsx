@@ -6,19 +6,16 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Users,
   Crown,
-  UserPlus,
   Trash,
   ArrowLeft,
   CheckCircle,
   WarningCircle,
-  ShieldCheck,
   UploadSimple,
+  Trophy,
 } from "@phosphor-icons/react";
 import { useAuth, ProtectedRoute } from "@/context/AuthContext";
 import {
   getTeamById,
-  inviteMember,
-  removeMember,
   uploadTeamLogo,
   deleteTeamLogo,
 } from "@/services/teams.service";
@@ -38,36 +35,11 @@ export default function TeamDetailPage({ params }: Props) {
   const qc = useQueryClient();
   const { user } = useAuth();
 
-  const [inviteEmail, setInviteEmail] = useState("");
   const [feedback, setFeedback] = useState<{ text: string; error?: boolean } | null>(null);
 
   const { data: team, isLoading, error } = useQuery({
     queryKey: ["team", id],
     queryFn: () => getTeamById(id),
-  });
-
-  const inviteMut = useMutation({
-    mutationFn: (email: string) => inviteMember(id, email),
-    onSuccess: () => {
-      setInviteEmail("");
-      setFeedback({ text: "Invitation envoyée avec succès !" });
-    },
-    onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Erreur lors de l'envoi de l'invitation";
-      setFeedback({ text: msg, error: true });
-    },
-  });
-
-  const removeMut = useMutation({
-    mutationFn: (targetUserId: string) => removeMember(id, targetUserId),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["team", id] });
-      setFeedback({ text: "Membre retiré de l'équipe." });
-    },
-    onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Erreur lors de l'exclusion";
-      setFeedback({ text: msg, error: true });
-    },
   });
 
   const uploadLogoMut = useMutation({
@@ -118,12 +90,6 @@ export default function TeamDetailPage({ params }: Props) {
 
   const isCaptain = team.members?.some((m) => m.role === "CAPTAIN" && m.userId === user?.id);
 
-  const handleInvite = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!inviteEmail.trim()) return;
-    inviteMut.mutate(inviteEmail.trim());
-  };
-
   return (
     <ProtectedRoute allowedRoles={["PLAYER"]}>
       <div className="min-h-screen bg-nuit-pelouse pb-24 text-craie">
@@ -165,9 +131,9 @@ export default function TeamDetailPage({ params }: Props) {
 
             <div className="rounded-2xl border border-craie/10 p-4 bg-nuit-pelouse/80 shrink-0 text-center font-mono text-xs text-craie/60">
               <span className="font-display font-black text-3xl text-vert-projecteur block">
-                {team.members?.length ?? 1} / {team.maxMembers ?? 11}
+                {team.maxMembers ?? 11}
               </span>
-              Effectif actuel
+              Joueurs / équipe
             </div>
           </div>
 
@@ -232,36 +198,29 @@ export default function TeamDetailPage({ params }: Props) {
             </div>
           )}
 
-          {/* Section Capitaine : Inviter un joueur */}
+          {/* Action Capitaine : Organiser un match */}
           {isCaptain && (
-            <div className="rounded-3xl border border-craie/10 bg-encre/70 backdrop-blur-xl p-6 space-y-4 shadow-xl">
-              <div className="flex items-center gap-2.5 border-b border-craie/10 pb-3">
-                <UserPlus size={20} weight="bold" className="text-vert-projecteur" />
-                <h2 className="font-display font-black text-xl uppercase tracking-wider text-craie">
-                  Inviter un coéquipier par email
-                </h2>
+            <div className="rounded-3xl border border-vert-projecteur/25 bg-vert-projecteur/5 backdrop-blur-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-vert-projecteur font-mono text-xs font-bold uppercase tracking-wider">
+                  <Trophy size={16} weight="bold" />
+                  <span>Organisation de match</span>
+                </div>
+                <p className="font-sans text-sm text-craie/80">
+                  En tant que capitaine, organisez directement un match contre une autre équipe et réservez un terrain communal.
+                </p>
               </div>
-              <form onSubmit={handleInvite} className="flex flex-col sm:flex-row gap-3">
-                <input
-                  type="email"
-                  value={inviteEmail}
-                  onChange={(e) => setInviteEmail(e.target.value)}
-                  placeholder="coequipier@exemple.com"
-                  required
-                  className="flex-1 rounded-xl border border-craie/15 bg-nuit-pelouse text-craie px-4 py-2.5 text-sm outline-none focus:border-vert-projecteur"
-                />
-                <Button type="submit" variant="booking" loading={inviteMut.isPending} className="shrink-0">
-                  Envoyer l'invitation
-                </Button>
-              </form>
+              <Button variant="booking" onClick={() => router.push("/matches")} className="shrink-0">
+                Organiser un match
+              </Button>
             </div>
           )}
 
-          {/* Liste des membres */}
+          {/* Responsable d'équipe */}
           <div className="rounded-3xl border border-craie/10 bg-encre/80 backdrop-blur-xl overflow-hidden shadow-xl divide-y divide-craie/5">
             <div className="p-5 bg-encre/90 border-b border-craie/10 flex items-center justify-between">
               <h2 className="font-display font-black text-lg uppercase tracking-wider text-craie">
-                Effectif du Club ({team.members?.length ?? 0})
+                Capitaine de l&apos;équipe
               </h2>
             </div>
 
@@ -292,21 +251,6 @@ export default function TeamDetailPage({ params }: Props) {
                       </div>
                     </div>
                   </div>
-
-                  {/* Bouton exclure (réservé au capitaine) */}
-                  {isCaptain && !isMemberCaptain && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => removeMut.mutate(m.userId)}
-                      loading={removeMut.isPending}
-                      className="text-orange-sifflet hover:bg-orange-sifflet/10"
-                      title="Exclure ce membre"
-                    >
-                      <Trash size={16} />
-                      <span className="hidden sm:inline">Exclure</span>
-                    </Button>
-                  )}
                 </div>
               );
             })}

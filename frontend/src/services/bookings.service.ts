@@ -22,9 +22,9 @@ export async function getBookingById(id: string): Promise<Booking> {
   return api<Booking>(`/bookings/${id}`);
 }
 
-export async function getManagerBookings(status?: BookingStatus): Promise<Booking[]> {
+export async function getAdminBookings(status?: BookingStatus): Promise<Booking[]> {
   const query = status ? `?status=${encodeURIComponent(status)}` : "";
-  return api<Booking[]>(`/bookings/manager${query}`);
+  return api<Booking[]>(`/bookings/admin${query}`);
 }
 
 export async function confirmBooking(id: string): Promise<Booking> {

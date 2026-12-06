@@ -267,7 +267,7 @@ export default function TerrainDetailPage({ params }: Props) {
                     <span>Garantie FootBook</span>
                   </div>
                   <p className="text-[11px] leading-relaxed">
-                    Confirmation rapide auprès du gérant. Paiement direct sur place au complexe.
+                    Validation par la Commune de Taroudant. Paiement direct sur place au complexe.
                   </p>
                 </div>
               </div>

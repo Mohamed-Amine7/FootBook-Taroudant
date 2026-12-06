@@ -77,7 +77,6 @@ class SecurityAccessTest {
         assertEquals(playerId.toString(), capturedSec.getUserPrincipal().getName());
         assertTrue(capturedSec.isUserInRole("PLAYER"), "L'utilisateur doit avoir le rôle PLAYER");
         assertFalse(capturedSec.isUserInRole("ADMIN"), "Un utilisateur PLAYER ne doit PAS être reconnu dans le rôle ADMIN");
-        assertFalse(capturedSec.isUserInRole("FIELD_MANAGER"), "Un utilisateur PLAYER ne doit PAS être FIELD_MANAGER");
     }
 
     @Test

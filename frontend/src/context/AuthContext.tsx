@@ -21,7 +21,6 @@ interface AuthContextType {
   logout: () => void;
   refreshUser: () => Promise<void>;
   isAuthenticated: boolean;
-  isManager: boolean;
   isAdmin: boolean;
   isPlayer: boolean;
 }
@@ -82,7 +81,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     logout,
     refreshUser,
     isAuthenticated: !!user,
-    isManager: user?.role === "FIELD_MANAGER",
     isAdmin: user?.role === "ADMIN",
     isPlayer: user?.role === "PLAYER",
   };

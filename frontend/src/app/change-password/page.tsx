@@ -42,8 +42,6 @@ export default function ChangePasswordPage() {
       await refreshUser();
       if (user?.role === "ADMIN") {
         router.push("/admin");
-      } else if (user?.role === "FIELD_MANAGER") {
-        router.push("/dashboard");
       } else {
         router.push("/terrains");
       }

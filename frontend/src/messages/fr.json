@@ -24,8 +24,8 @@
     "cityPlaceholder": "Paris, Lyon, Marseille...",
     "allTypes": "Tous types",
     "popularTitle": "Terrains populaires",
-    "managerCtaTitle": "Tu gères un terrain ?",
-    "managerCtaDesc": "Rejoins la plateforme et gère tes réservations en temps réel."
+    "managerCtaTitle": "Commune de Taroudant",
+    "managerCtaDesc": "Plateforme de gestion des terrains municipaux et réservations."
   },
   "fields": {
     "title": "Terrains disponibles",
@@ -43,7 +43,7 @@
     "step3": "Paiement",
     "confirmTitle": "Réservation confirmée !",
     "ticketNotice": "Présentez ce billet à l'accueil",
-    "inviteTeam": "Inviter ton équipe"
+    "inviteTeam": "Organise ton match"
   }
 }
 

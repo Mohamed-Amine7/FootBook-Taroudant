@@ -76,25 +76,28 @@ public class FieldService {
     }
 
     public List<FieldResponse> findForAdmin(Field.FieldStatus status) {
-        Field.FieldStatus targetStatus = status != null ? status : Field.FieldStatus.PENDING;
-        return fieldRepository.findByStatus(targetStatus).stream()
+        List<Field> fields = status != null
+                ? fieldRepository.findByStatus(status)
+                : fieldRepository.findAll();
+        return fields.stream()
                 .map(FieldResponse::from)
                 .toList();
     }
 
     @Transactional
-    public FieldResponse createField(UUID ownerId, FieldRequest req) {
+    public FieldResponse createField(UUID adminId, FieldRequest req) {
         if (!req.openTime().isBefore(req.closeTime())) {
             throw new BadRequestException("L'heure d'ouverture doit précéder l'heure de fermeture");
         }
 
-        User owner = userRepository.findById(ownerId)
-                .orElseThrow(() -> new NotFoundException("Gérant introuvable"));
+        User admin = userRepository.findById(adminId)
+                .orElseThrow(() -> new NotFoundException("Administrateur introuvable"));
 
         Field field = new Field();
-        field.setOwner(owner);
+        field.setOwner(admin);
+        field.setReviewedBy(admin);
         applyData(field, req);
-        field.setStatus(Field.FieldStatus.PENDING); // New field is always PENDING
+        field.setStatus(Field.FieldStatus.APPROVED);
 
         fieldRepository.persist(field);
         return FieldResponse.from(field);
@@ -106,16 +109,14 @@ public class FieldService {
             throw new BadRequestException("L'heure d'ouverture doit précéder l'heure de fermeture");
         }
 
+        if (!isAdmin) {
+            throw new ForbiddenException("Seule la Commune de Taroudant (Admin) peut modifier ce terrain");
+        }
+
         Field field = fieldRepository.findById(fieldId)
                 .orElseThrow(() -> new NotFoundException("Terrain introuvable"));
 
-        boolean isOwner = field.getOwner().getId().equals(callerId);
-        if (!isOwner && !isAdmin) {
-            throw new ForbiddenException("Vous n'êtes pas propriétaire de ce terrain");
-        }
-
         applyData(field, req);
-        // Note: modification by owner does not change status
 
         return FieldResponse.from(field);
     }
@@ -212,12 +213,12 @@ public class FieldService {
 
     @Transactional
     public FieldResponse uploadPhoto(UUID fieldId, UUID callerId, boolean isAdmin, java.io.InputStream is) {
+        if (!isAdmin) {
+            throw new ForbiddenException("Seule la Commune de Taroudant (Admin) peut modifier ce terrain");
+        }
+
         Field field = fieldRepository.findById(fieldId)
                 .orElseThrow(() -> new NotFoundException("Terrain introuvable"));
-
-        if (!isAdmin && !field.getOwner().getId().equals(callerId)) {
-            throw new ForbiddenException("Seul le propriétaire ou un administrateur peut modifier ce terrain");
-        }
 
         String oldPhoto = field.getPhotoFilename();
         String newPhoto = photoStorageService.savePhoto(is);
@@ -232,12 +233,12 @@ public class FieldService {
 
     @Transactional
     public void deletePhoto(UUID fieldId, UUID callerId, boolean isAdmin) {
+        if (!isAdmin) {
+            throw new ForbiddenException("Seule la Commune de Taroudant (Admin) peut modifier ce terrain");
+        }
+
         Field field = fieldRepository.findById(fieldId)
                 .orElseThrow(() -> new NotFoundException("Terrain introuvable"));
-
-        if (!isAdmin && !field.getOwner().getId().equals(callerId)) {
-            throw new ForbiddenException("Seul le propriétaire ou un administrateur peut modifier ce terrain");
-        }
 
         if (field.getPhotoFilename() != null && !field.getPhotoFilename().isBlank()) {
             photoStorageService.deletePhoto(field.getPhotoFilename());

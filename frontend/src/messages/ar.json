@@ -24,8 +24,8 @@
     "cityPlaceholder": "باريس، ليون، مرسيليا...",
     "allTypes": "جميع الأنواع",
     "popularTitle": "الملاعب الأكثر طلباً",
-    "managerCtaTitle": "هل تدير ملعباً؟",
-    "managerCtaDesc": "انضم إلى المنصة وأدر حجوزاتك في الوقت الفعلي."
+    "managerCtaTitle": "جماعة تارودانت",
+    "managerCtaDesc": "منصة تدبير الملاعب الجماعية والحجوزات."
   },
   "fields": {
     "title": "الملاعب المتاحة",
@@ -43,7 +43,7 @@
     "step3": "الدفع",
     "confirmTitle": "تم تأكيد الحجز!",
     "ticketNotice": "أظهر هذه التذكرة عند الاستقبال",
-    "inviteTeam": "ادعُ فريقك"
+    "inviteTeam": "نظم مباراتك"
   }
 }
 

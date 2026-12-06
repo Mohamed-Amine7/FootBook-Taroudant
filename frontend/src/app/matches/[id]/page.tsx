@@ -384,7 +384,7 @@ function MatchDetailContent({ id }: { id: string }) {
                       </div>
                       {match.booking.fieldOwnerName && (
                         <div>
-                          <span className="text-craie/40 uppercase block">Gérant</span>
+                          <span className="text-craie/40 uppercase block">Gestionnaire</span>
                           <span className="text-craie">{match.booking.fieldOwnerName}</span>
                         </div>
                       )}

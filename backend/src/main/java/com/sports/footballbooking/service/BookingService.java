@@ -154,8 +154,8 @@ public class BookingService {
                 .toList();
     }
 
-    public List<BookingResponse> getManagerBookings(UUID managerId, Booking.BookingStatus status) {
-        return bookingRepository.findByManager(managerId, status).stream()
+    public List<BookingResponse> getAdminBookings(Booking.BookingStatus status) {
+        return bookingRepository.findAll(status).stream()
                 .map(BookingResponse::from)
                 .toList();
     }
@@ -166,8 +166,7 @@ public class BookingService {
 
         if (!isAdmin) {
             boolean isPlayer = booking.getUser().getId().equals(callerId);
-            boolean isOwner = booking.getField().getOwner().getId().equals(callerId);
-            if (!isPlayer && !isOwner) {
+            if (!isPlayer) {
                 throw new NotFoundException("Réservation introuvable");
             }
         }
@@ -180,9 +179,8 @@ public class BookingService {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new NotFoundException("Réservation introuvable"));
 
-        boolean isOwner = booking.getField().getOwner().getId().equals(callerId);
-        if (!isOwner && !isAdmin) {
-            throw new ForbiddenException("Seul le gérant du terrain ou un administrateur peut confirmer cette réservation");
+        if (!isAdmin) {
+            throw new ForbiddenException("Seule la Commune de Taroudant (Admin) peut confirmer cette réservation");
         }
 
         if (booking.getStatus() != Booking.BookingStatus.PENDING) {
@@ -190,7 +188,7 @@ public class BookingService {
         }
 
         User handler = userRepository.findById(callerId)
-                .orElseThrow(() -> new NotFoundException("Gestionnaire introuvable"));
+                .orElseThrow(() -> new NotFoundException("Administrateur introuvable"));
 
         booking.setStatus(Booking.BookingStatus.CONFIRMED);
         booking.setHandledBy(handler);
@@ -204,9 +202,8 @@ public class BookingService {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new NotFoundException("Réservation introuvable"));
 
-        boolean isOwner = booking.getField().getOwner().getId().equals(callerId);
-        if (!isOwner && !isAdmin) {
-            throw new ForbiddenException("Seul le gérant du terrain ou un administrateur peut refuser cette réservation");
+        if (!isAdmin) {
+            throw new ForbiddenException("Seule la Commune de Taroudant (Admin) peut refuser cette réservation");
         }
 
         if (booking.getStatus() != Booking.BookingStatus.PENDING) {
@@ -214,7 +211,7 @@ public class BookingService {
         }
 
         User handler = userRepository.findById(callerId)
-                .orElseThrow(() -> new NotFoundException("Gestionnaire introuvable"));
+                .orElseThrow(() -> new NotFoundException("Administrateur introuvable"));
 
         booking.setStatus(Booking.BookingStatus.REJECTED);
         booking.setHandledBy(handler);
@@ -230,8 +227,7 @@ public class BookingService {
                 .orElseThrow(() -> new NotFoundException("Réservation introuvable"));
 
         boolean isPlayer = booking.getUser().getId().equals(callerId);
-        boolean isOwner = booking.getField().getOwner().getId().equals(callerId);
-        if (!isPlayer && !isOwner && !isAdmin) {
+        if (!isPlayer && !isAdmin) {
             throw new ForbiddenException("Vous n'êtes pas autorisé à annuler cette réservation");
         }
 
@@ -245,7 +241,7 @@ public class BookingService {
 
         booking.setStatus(Booking.BookingStatus.CANCELLED);
         booking.setCancelledAt(OffsetDateTime.now());
-        booking.setReason("Annulation par l'utilisateur ou le gestionnaire");
+        booking.setReason(isAdmin ? "Annulation par la Commune de Taroudant" : "Annulation par le capitaine");
 
         return BookingResponse.from(booking);
     }

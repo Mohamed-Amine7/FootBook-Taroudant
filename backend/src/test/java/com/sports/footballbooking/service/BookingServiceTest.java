@@ -54,8 +54,8 @@ class BookingServiceTest {
     private BookingService bookingService;
 
     private User playerUser;
-    private User managerUser;
-    private User otherManagerUser;
+    private User adminUser;
+    private User otherUser;
     private Field testField;
     private Match testMatch;
     private UUID playerId;
@@ -77,11 +77,11 @@ class BookingServiceTest {
         playerUser = new User("player@example.com", "hash", "Karim", "Benzema", "+212600000000", User.Role.PLAYER);
         setId(playerUser, playerId);
 
-        managerUser = new User("manager@example.com", "hash", "Gérant", "Principal", "+212611111111", User.Role.FIELD_MANAGER);
-        setId(managerUser, managerId);
+        adminUser = new User("commune@taroudant.ma", "hash", "Commune", "de Taroudant", "+212611111111", User.Role.ADMIN);
+        setId(adminUser, managerId);
 
-        otherManagerUser = new User("other@example.com", "hash", "Autre", "Gérant", "+212622222222", User.Role.FIELD_MANAGER);
-        setId(otherManagerUser, otherManagerId);
+        otherUser = new User("other@example.com", "hash", "Autre", "Capitaine", "+212622222222", User.Role.PLAYER);
+        setId(otherUser, otherManagerId);
 
         testField = new Field();
         setId(testField, fieldId);
@@ -93,7 +93,7 @@ class BookingServiceTest {
         testField.setOpenTime(LocalTime.of(8, 0));
         testField.setCloseTime(LocalTime.of(23, 0));
         testField.setStatus(Field.FieldStatus.APPROVED);
-        testField.setOwner(managerUser);
+        testField.setOwner(adminUser);
 
         Team homeTeam = new Team("Raja", "Club");
         setId(homeTeam, UUID.randomUUID());
@@ -186,28 +186,28 @@ class BookingServiceTest {
     }
 
     @Test
-    @DisplayName("8. Gérant ne peut confirmer/refuser QUE les réservations de son propre terrain")
-    void testManagerCanOnlyHandleOwnTerrainBookings() throws Exception {
+    @DisplayName("8. Seule la Commune de Taroudant (Admin) peut confirmer/refuser les réservations")
+    void testOnlyAdminCanHandleBookings() throws Exception {
         UUID bookingId = UUID.randomUUID();
         Booking booking = new Booking(testMatch, playerUser, testField, testMatch.getStartAt(), testMatch.getStartAt().plusHours(1), new BigDecimal("300.00"), null);
         setId(booking, bookingId);
 
         when(bookingRepository.findById(bookingId)).thenReturn(Optional.of(booking));
 
-        // otherManager attempts to confirm -> 403
+        // Non-admin attempts to confirm -> 403
         ForbiddenException ex1 = assertThrows(ForbiddenException.class, () ->
                 bookingService.confirmBooking(bookingId, otherManagerId, false));
-        assertTrue(ex1.getMessage().contains("Seul le gérant"));
+        assertTrue(ex1.getMessage().contains("Commune de Taroudant"));
 
-        // otherManager attempts to reject -> 403
+        // Non-admin attempts to reject -> 403
         RejectBookingRequest rejectReq = new RejectBookingRequest("Terrain indisponible");
         ForbiddenException ex2 = assertThrows(ForbiddenException.class, () ->
                 bookingService.rejectBooking(bookingId, otherManagerId, false, rejectReq));
-        assertTrue(ex2.getMessage().contains("Seul le gérant"));
+        assertTrue(ex2.getMessage().contains("Commune de Taroudant"));
 
-        // Owner can confirm successfully
-        when(userRepository.findById(managerId)).thenReturn(Optional.of(managerUser));
-        BookingResponse confirmed = bookingService.confirmBooking(bookingId, managerId, false);
+        // Admin can confirm successfully
+        when(userRepository.findById(managerId)).thenReturn(Optional.of(adminUser));
+        BookingResponse confirmed = bookingService.confirmBooking(bookingId, managerId, true);
         assertEquals(Booking.BookingStatus.CONFIRMED, confirmed.status());
     }
 }

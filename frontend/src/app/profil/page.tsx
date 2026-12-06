@@ -98,8 +98,8 @@ export default function ProfilPage() {
                   Informations du compte
                 </h2>
               </div>
-              <Badge variant={user?.role === "ADMIN" ? "pending" : user?.role === "FIELD_MANAGER" ? "last" : "confirmed"}>
-                {user?.role}
+              <Badge variant={user?.role === "ADMIN" ? "pending" : "confirmed"}>
+                {user?.role === "ADMIN" ? "Commune de Taroudant" : "Capitaine"}
               </Badge>
             </div>
 

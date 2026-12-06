@@ -52,24 +52,6 @@ public class TeamResource {
         return teamService.searchTeams(name);
     }
 
-    @POST
-    @Path("/{id}/invitations")
-    @RolesAllowed("PLAYER")
-    public Response inviteMember(@PathParam("id") UUID teamId, @Context SecurityContext sec, @Valid InviteMemberRequest req) {
-        UUID captainId = UUID.fromString(sec.getUserPrincipal().getName());
-        TeamInvitationResponse res = teamService.inviteMember(teamId, captainId, req);
-        return Response.status(Response.Status.CREATED).entity(res).build();
-    }
-
-    @DELETE
-    @Path("/{id}/members/{userId}")
-    @RolesAllowed("PLAYER")
-    public Response removeMember(@PathParam("id") UUID teamId, @PathParam("userId") UUID targetUserId, @Context SecurityContext sec) {
-        UUID captainId = UUID.fromString(sec.getUserPrincipal().getName());
-        teamService.removeMember(teamId, captainId, targetUserId);
-        return Response.noContent().build();
-    }
-
     @PUT
     @Path("/{id}/logo")
     @Consumes(MediaType.MULTIPART_FORM_DATA)

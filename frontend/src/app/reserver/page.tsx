@@ -107,7 +107,7 @@ function ReserverContent() {
               Réservation <span className="text-vert-projecteur">Transmise</span> !
             </h1>
             <p className="text-xs font-sans text-craie/70 leading-relaxed">
-              Votre demande a été envoyée au gérant du terrain. Vous recevrez une confirmation dès validation de votre créneau.
+              Votre demande a été envoyée à la Commune de Taroudant. Vous recevrez une confirmation dès validation de votre créneau.
             </p>
           </div>
 
@@ -274,7 +274,7 @@ function ReserverContent() {
               {/* Notes */}
               <div className="space-y-1.5">
                 <label className="font-mono text-xs uppercase text-craie/60 block">
-                  Remarques ou consignes pour le gérant (optionnel)
+                  Remarques ou consignes pour la Commune (optionnel)
                 </label>
                 <textarea
                   value={notes}

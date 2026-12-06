@@ -41,14 +41,6 @@ public class FieldResource {
     }
 
     @GET
-    @Path("/mine")
-    @RolesAllowed("FIELD_MANAGER")
-    public List<FieldResponse> listMyFields(@Context SecurityContext sec) {
-        UUID ownerId = UUID.fromString(sec.getUserPrincipal().getName());
-        return fieldService.findByOwner(ownerId);
-    }
-
-    @GET
     @Path("/{id}")
     public FieldResponse getField(@PathParam("id") UUID id, @Context SecurityContext sec) {
         UUID currentUserId = extractUserId(sec);
@@ -69,16 +61,16 @@ public class FieldResource {
     }
 
     @POST
-    @RolesAllowed("FIELD_MANAGER")
+    @RolesAllowed("ADMIN")
     public Response createField(@Context SecurityContext sec, @Valid FieldRequest req) {
-        UUID ownerId = UUID.fromString(sec.getUserPrincipal().getName());
-        FieldResponse created = fieldService.createField(ownerId, req);
+        UUID adminId = UUID.fromString(sec.getUserPrincipal().getName());
+        FieldResponse created = fieldService.createField(adminId, req);
         return Response.status(Response.Status.CREATED).entity(created).build();
     }
 
     @PUT
     @Path("/{id}")
-    @RolesAllowed({"FIELD_MANAGER", "ADMIN"})
+    @RolesAllowed("ADMIN")
     public FieldResponse updateField(@PathParam("id") UUID id, @Context SecurityContext sec, @Valid FieldRequest req) {
         UUID callerId = UUID.fromString(sec.getUserPrincipal().getName());
         boolean isAdmin = sec.isUserInRole("ADMIN");
@@ -88,7 +80,7 @@ public class FieldResource {
     @PUT
     @Path("/{id}/photo")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    @RolesAllowed({"FIELD_MANAGER", "ADMIN"})
+    @RolesAllowed("ADMIN")
     public FieldResponse uploadPhoto(
             @PathParam("id") UUID id,
             @Context SecurityContext sec,
@@ -110,7 +102,7 @@ public class FieldResource {
 
     @DELETE
     @Path("/{id}/photo")
-    @RolesAllowed({"FIELD_MANAGER", "ADMIN"})
+    @RolesAllowed("ADMIN")
     public Response deletePhoto(@PathParam("id") UUID id, @Context SecurityContext sec) {
         UUID callerId = UUID.fromString(sec.getUserPrincipal().getName());
         boolean isAdmin = sec.isUserInRole("ADMIN");

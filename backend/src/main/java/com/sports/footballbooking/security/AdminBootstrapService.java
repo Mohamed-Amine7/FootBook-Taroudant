@@ -73,13 +73,13 @@ public class AdminBootstrapService {
                 .or(() -> Optional.ofNullable(System.getenv("ADMIN_FIRST_NAME")))
                 .map(String::trim)
                 .filter(s -> !s.isBlank())
-                .orElse("Admin");
+                .orElse("Commune");
 
         String lastName = adminLastNameConfig
                 .or(() -> Optional.ofNullable(System.getenv("ADMIN_LAST_NAME")))
                 .map(String::trim)
                 .filter(s -> !s.isBlank())
-                .orElse("Administrator");
+                .orElse("de Taroudant");
 
         String passwordHash = BCrypt.withDefaults().hashToString(12, password.toCharArray());
 

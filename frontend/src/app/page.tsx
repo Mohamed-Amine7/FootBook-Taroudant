@@ -27,13 +27,13 @@ const FEATURES = [
   {
     icon: UsersThree,
     title: "Équipes et Défis",
-    desc: "Créez votre club, invitez vos coéquipiers et organisez des matchs compétitifs en quelques clics.",
+    desc: "Créez votre équipe en tant que capitaine et organisez des matchs contre d'autres équipes en quelques clics.",
     color: "yellow",
   },
   {
     icon: CalendarCheck,
     title: "Réservation en direct",
-    desc: "Choisissez votre créneau horaire, réservez pour votre match et payez en direct sur place au gérant.",
+    desc: "Choisissez votre créneau horaire, réservez pour votre match et payez en direct auprès de la Commune de Taroudant.",
     color: "orange",
   },
   {
@@ -59,8 +59,6 @@ export default function HomePage() {
     if (!loading && isAuthenticated && user) {
       if (user.role === "ADMIN") {
         router.replace("/admin");
-      } else if (user.role === "FIELD_MANAGER") {
-        router.replace("/dashboard");
       } else {
         router.replace("/terrains");
       }

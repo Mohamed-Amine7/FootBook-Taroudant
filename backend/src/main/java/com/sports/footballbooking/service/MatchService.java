@@ -97,10 +97,7 @@ public class MatchService {
             boolean inHomeTeam = teamMemberRepository.isMember(match.getHomeTeam().getId(), userId);
             boolean inAwayTeam = teamMemberRepository.isMember(match.getAwayTeam().getId(), userId);
 
-            boolean isFieldOwner = activeBooking.isPresent()
-                    && activeBooking.get().getField().getOwner().getId().equals(userId);
-
-            if (!isCreator && !inHomeTeam && !inAwayTeam && !isFieldOwner) {
+            if (!isCreator && !inHomeTeam && !inAwayTeam) {
                 throw new NotFoundException("Match introuvable");
             }
         }

@@ -30,10 +30,6 @@ export async function getFieldSlots(id: string, date?: string): Promise<SlotStat
   return api<SlotStatus[]>(`/fields/${id}/slots${query}`);
 }
 
-export async function getMyFields(): Promise<Field[]> {
-  return api<Field[]>("/fields/mine");
-}
-
 export async function createField(data: Partial<Field>): Promise<Field> {
   return api<Field>("/fields", { method: "POST", body: data });
 }
@@ -75,7 +71,7 @@ export async function deleteFieldPhoto(fieldId: string): Promise<void> {
 }
 
 export async function getAdminFields(status?: FieldStatus): Promise<Field[]> {
-  const query = status ? `?status=${encodeURIComponent(status)}` : "?status=PENDING";
+  const query = status ? `?status=${encodeURIComponent(status)}` : "";
   return api<Field[]>(`/admin/fields${query}`);
 }
 

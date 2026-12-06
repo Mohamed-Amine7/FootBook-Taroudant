@@ -1,6 +1,5 @@
 package com.sports.footballbooking.resource;
 
-import com.sports.footballbooking.dto.CreateFieldManagerRequest;
 import com.sports.footballbooking.dto.CreatedUserResponse;
 import com.sports.footballbooking.dto.UpdateUserStatusRequest;
 import com.sports.footballbooking.dto.UserResponse;
@@ -32,16 +31,6 @@ public class UserAdminResource {
     @GET
     public List<UserResponse> listUsers(@QueryParam("role") User.Role role) {
         return userService.listUsers(role);
-    }
-
-    @POST
-    @Path("/field-managers")
-    public Response createFieldManager(@Valid CreateFieldManagerRequest req) {
-        CreatedUserResponse res = userService.createFieldManager(req);
-        return Response.status(Response.Status.CREATED)
-                .entity(res)
-                .header("Cache-Control", "no-store")
-                .build();
     }
 
     @POST

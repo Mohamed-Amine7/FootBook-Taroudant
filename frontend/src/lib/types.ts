@@ -1,10 +1,9 @@
-export type Role = "PLAYER" | "FIELD_MANAGER" | "ADMIN";
+export type Role = "PLAYER" | "ADMIN";
 export type UserStatus = "ACTIVE" | "INACTIVE" | "SUSPENDED" | "BANNED";
 export type FieldStatus = "PENDING" | "APPROVED" | "REJECTED";
 export type BookingStatus = "PENDING" | "CONFIRMED" | "REJECTED" | "CANCELLED";
 export type MatchStatus = "PLANNED" | "FINISHED" | "CANCELLED";
 export type TeamRole = "CAPTAIN" | "MEMBER";
-export type InvitationStatus = "PENDING" | "ACCEPTED" | "DECLINED";
 
 export interface User {
   id: string;
@@ -51,13 +50,6 @@ export interface Field {
   createdAt?: string;
 }
 
-export interface CreateFieldManagerRequest {
-  email: string;
-  firstName: string;
-  lastName: string;
-  phone?: string;
-}
-
 export interface CreatedUserResponse {
   user: User;
   temporaryPassword: string;
@@ -92,18 +84,6 @@ export interface Team {
 export interface TeamSummary {
   id: string;
   name: string;
-}
-
-export interface TeamInvitation {
-  id: string;
-  teamId: string;
-  teamName: string;
-  invitedUserId: string;
-  invitedUserEmail: string;
-  invitedById: string;
-  invitedByName?: string;
-  status: InvitationStatus;
-  createdAt?: string;
 }
 
 export interface MatchBookingSummary {
@@ -175,20 +155,6 @@ export interface Booking {
   cancelledAt?: string;
   reason?: string;
   createdAt?: string;
-}
-
-export interface FieldStatsItem {
-  fieldId: string;
-  fieldName: string;
-  confirmedBookings: number;
-  revenue: number;
-}
-
-export interface ManagerStats {
-  totalBookings: number;
-  bookingsByStatus: Record<string, number>;
-  estimatedRevenue: number;
-  fieldStats: FieldStatsItem[];
 }
 
 export interface AdminStats {

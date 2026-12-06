@@ -28,7 +28,7 @@ function TopNavContent() {
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab");
 
-  const { user, isAuthenticated, isManager, isAdmin, logout } = useAuth();
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -54,16 +54,10 @@ function TopNavContent() {
 
   if (isAdmin) {
     navItems = [
+      { href: "/admin?tab=fields", label: "Terrains", icon: SoccerBall },
+      { href: "/admin?tab=bookings", label: "Réservations", icon: CalendarCheck },
       { href: "/admin?tab=users", label: "Utilisateurs", icon: Users },
-      { href: "/admin?tab=fields", label: "Terrains à valider", icon: SoccerBall },
       { href: "/admin?tab=stats", label: "Statistiques", icon: ChartBar },
-    ];
-  } else if (isManager) {
-    navItems = [
-      { href: "/dashboard?tab=overview", label: "Vue Générale & Finance", icon: ChartBar },
-      { href: "/dashboard?tab=fields", label: "Mes Terrains", icon: SoccerBall },
-      { href: "/dashboard?tab=bookings", label: "Réservations", icon: CalendarCheck },
-      { href: "/dashboard?tab=slots", label: "Disponibilités", icon: Compass },
     ];
   } else if (isAuthenticated) {
     navItems = [
@@ -96,9 +90,9 @@ function TopNavContent() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Logo */}
         <Link
-          href={isAdmin ? "/admin" : isManager ? "/dashboard" : "/"}
+          href={isAdmin ? "/admin" : "/"}
           className="flex items-center gap-2.5 group shrink-0"
-          aria-label="FootBook — Accueil"
+          aria-label="FootBook Taroudant — Accueil"
         >
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-vert-projecteur to-vert-projecteur/80 text-encre flex items-center justify-center font-black shadow-md shadow-vert-projecteur/20 group-hover:scale-105 transition-transform duration-200">
             <SoccerBall size={20} weight="fill" />
@@ -119,7 +113,7 @@ function TopNavContent() {
                 className={cn(
                   "flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-mono text-xs font-semibold uppercase tracking-wider transition-all duration-200",
                   active
-                    ? isAdmin || isManager
+                    ? isAdmin
                       ? "bg-orange-sifflet text-craie shadow-sm shadow-orange-sifflet/30 font-bold"
                       : "bg-vert-projecteur text-encre shadow-sm shadow-vert-projecteur/30 font-bold"
                     : "text-craie/70 hover:text-craie hover:bg-craie/5"
@@ -154,12 +148,10 @@ function TopNavContent() {
                     "text-[10px] px-2 py-0.5 rounded-full border uppercase font-mono font-bold",
                     isAdmin
                       ? "border-orange-sifflet/40 text-orange-sifflet bg-orange-sifflet/10"
-                      : isManager
-                      ? "border-orange-sifflet/40 text-orange-sifflet bg-orange-sifflet/10"
                       : "border-vert-projecteur/40 text-vert-projecteur bg-vert-projecteur/10"
                   )}
                 >
-                  {isAdmin ? "Admin" : isManager ? "Gérant" : "Joueur"}
+                  {isAdmin ? "Commune" : "Capitaine"}
                 </span>
                 <CaretDown size={12} weight="bold" />
               </button>

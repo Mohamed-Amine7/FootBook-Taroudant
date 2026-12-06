@@ -53,23 +53,21 @@ public class BookingRepository {
                 .getResultList();
     }
 
-    public List<Booking> findByManager(UUID managerId, Booking.BookingStatus status) {
+    public List<Booking> findAll(Booking.BookingStatus status) {
         String jpql = "SELECT b FROM Booking b " +
                 "JOIN FETCH b.match m " +
                 "JOIN FETCH m.homeTeam " +
                 "JOIN FETCH m.awayTeam " +
                 "JOIN FETCH b.user " +
                 "JOIN FETCH b.field f " +
-                "WHERE f.owner.id = :managerId " +
-                (status != null ? "AND b.status = :status " : "") +
+                (status != null ? "WHERE b.status = :status " : "") +
                 "ORDER BY b.startAt DESC";
 
-        TypedQuery<Booking> query = em.createQuery(jpql, Booking.class)
-                .setParameter("managerId", managerId);
+        TypedQuery<Booking> query = em.createQuery(jpql, Booking.class);
         if (status != null) {
             query.setParameter("status", status);
         }
-        return query.getResultList();
+        return query.setMaxResults(300).getResultList();
     }
 
     public Optional<Booking> findActiveByMatch(UUID matchId) {
@@ -157,72 +155,6 @@ public class BookingRepository {
     }
 
     // --- Statistiques agrégées JPQL ---
-
-    public Map<String, Long> countByStatusForManager(UUID managerId, OffsetDateTime from, OffsetDateTime to) {
-        StringBuilder jpql = new StringBuilder(
-                "SELECT b.status, COUNT(b) FROM Booking b WHERE b.field.owner.id = :managerId");
-        if (from != null) jpql.append(" AND b.startAt >= :from");
-        if (to != null) jpql.append(" AND b.startAt <= :to");
-        jpql.append(" GROUP BY b.status");
-
-        TypedQuery<Object[]> q = em.createQuery(jpql.toString(), Object[].class)
-                .setParameter("managerId", managerId);
-        if (from != null) q.setParameter("from", from);
-        if (to != null) q.setParameter("to", to);
-
-        Map<String, Long> res = new HashMap<>();
-        for (Object[] row : q.getResultList()) {
-            res.put(row[0].toString(), (Long) row[1]);
-        }
-        return res;
-    }
-
-    public BigDecimal sumRevenueForManager(UUID managerId, OffsetDateTime from, OffsetDateTime to) {
-        StringBuilder jpql = new StringBuilder(
-                "SELECT SUM(b.totalAmount) FROM Booking b " +
-                "WHERE b.field.owner.id = :managerId AND b.status = :status");
-        if (from != null) jpql.append(" AND b.startAt >= :from");
-        if (to != null) jpql.append(" AND b.startAt <= :to");
-
-        TypedQuery<BigDecimal> q = em.createQuery(jpql.toString(), BigDecimal.class)
-                .setParameter("managerId", managerId)
-                .setParameter("status", Booking.BookingStatus.CONFIRMED);
-        if (from != null) q.setParameter("from", from);
-        if (to != null) q.setParameter("to", to);
-
-        BigDecimal sum = q.getSingleResult();
-        return sum != null ? sum : BigDecimal.ZERO;
-    }
-
-    public List<FieldStatsItem> findFieldStatsForManager(UUID managerId, OffsetDateTime from, OffsetDateTime to) {
-        StringBuilder jpql = new StringBuilder(
-                "SELECT f.id, f.name, " +
-                "COUNT(CASE WHEN b.status = :confirmed THEN 1 END), " +
-                "COALESCE(SUM(CASE WHEN b.status = :confirmed THEN b.totalAmount ELSE 0 END), 0) " +
-                "FROM Field f LEFT JOIN Booking b ON b.field.id = f.id ");
-        if (from != null || to != null) {
-            jpql.append("AND 1=1 ");
-            if (from != null) jpql.append("AND b.startAt >= :from ");
-            if (to != null) jpql.append("AND b.startAt <= :to ");
-        }
-        jpql.append("WHERE f.owner.id = :managerId GROUP BY f.id, f.name");
-
-        TypedQuery<Object[]> q = em.createQuery(jpql.toString(), Object[].class)
-                .setParameter("confirmed", Booking.BookingStatus.CONFIRMED)
-                .setParameter("managerId", managerId);
-        if (from != null) q.setParameter("from", from);
-        if (to != null) q.setParameter("to", to);
-
-        List<FieldStatsItem> items = new ArrayList<>();
-        for (Object[] row : q.getResultList()) {
-            UUID fId = (UUID) row[0];
-            String fName = (String) row[1];
-            long confirmedCount = ((Number) row[2]).longValue();
-            BigDecimal rev = row[3] instanceof BigDecimal ? (BigDecimal) row[3] : BigDecimal.valueOf(((Number) row[3]).doubleValue());
-            items.add(new FieldStatsItem(fId, fName, confirmedCount, rev));
-        }
-        return items;
-    }
 
     public Map<String, Long> countByStatusAdmin() {
         List<Object[]> rows = em.createQuery(
