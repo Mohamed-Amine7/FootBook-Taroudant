@@ -15,7 +15,8 @@ USER root
 COPY configure-wildfly.cli /tmp/configure-wildfly.cli
 RUN /opt/jboss/wildfly/bin/jboss-cli.sh --file=/tmp/configure-wildfly.cli \
  && rm -f /tmp/configure-wildfly.cli \
- && chown -R jboss:root /opt/jboss/wildfly/standalone
+ && mkdir -p /opt/jboss/.football-booking/uploads \
+ && chown -R jboss:root /opt/jboss/wildfly/standalone /opt/jboss/.football-booking
 
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
