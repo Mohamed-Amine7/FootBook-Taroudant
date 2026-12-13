@@ -1,7 +1,7 @@
 databases:
   - name: footbook-db
     databaseName: football_booking
-    user: postgres
+    user: footbook_user
     plan: free
 
 services:
