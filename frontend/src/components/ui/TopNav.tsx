@@ -50,7 +50,7 @@ function TopNavContent() {
     logout();
   };
 
-  let navItems: { href: string; label: string; icon: any }[] = [];
+  let navItems: { href: string; label: string; icon: React.ElementType }[] = [];
 
   if (isAdmin) {
     navItems = [
@@ -86,18 +86,18 @@ function TopNavContent() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-craie/10 bg-encre/85 backdrop-blur-xl shadow-lg shadow-black/20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-50 border-b border-craie/10 bg-encre/90 backdrop-blur-xl shadow-lg shadow-black/20 overflow-x-hidden">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
         {/* Logo */}
         <Link
           href={isAdmin ? "/admin" : "/"}
-          className="flex items-center gap-2.5 group shrink-0"
+          className="flex items-center gap-2 sm:gap-2.5 group shrink-0"
           aria-label="FootBook Taroudant — Accueil"
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-vert-projecteur to-vert-projecteur/80 text-encre flex items-center justify-center font-black shadow-md shadow-vert-projecteur/20 group-hover:scale-105 transition-transform duration-200">
-            <SoccerBall size={20} weight="fill" />
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-sm bg-vert-projecteur text-encre flex items-center justify-center font-black group-hover:scale-105 transition-transform duration-200">
+            <SoccerBall size={18} weight="fill" />
           </div>
-          <span className="font-display text-2xl font-black text-craie tracking-tight uppercase">
+          <span className="font-display text-xl sm:text-2xl font-black text-craie tracking-tight uppercase">
             FOOT<span className="text-vert-projecteur">BOOK</span>
           </span>
         </Link>
@@ -128,7 +128,7 @@ function TopNavContent() {
         </nav>
 
         {/* Right side Auth */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {isAuthenticated && user ? (
             <div className="relative" ref={dropdownRef}>
               <button
@@ -189,31 +189,33 @@ function TopNavContent() {
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <Link
                 href="/login"
-                className="flex items-center gap-1.5 rounded-xl border border-craie/15 hover:border-craie/40 hover:bg-craie/5 px-3.5 py-1.5 text-craie font-mono text-xs font-semibold uppercase tracking-wider transition-all"
+                className="min-h-[40px] sm:min-h-[44px] flex items-center gap-1.5 rounded-sm border border-craie/20 hover:border-vert-projecteur hover:text-vert-projecteur px-2.5 sm:px-3.5 py-1.5 text-craie font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap"
               >
-                <SignIn size={14} weight="bold" />
+                <SignIn size={14} weight="bold" className="hidden sm:inline" />
                 <span>Connexion</span>
               </Link>
               <Link
                 href="/register"
-                className="flex items-center gap-1.5 rounded-xl bg-vert-projecteur hover:bg-vert-projecteur/90 px-4 py-1.5 text-encre font-mono text-xs font-bold uppercase tracking-wider shadow-md shadow-vert-projecteur/20 transition-all"
+                className="min-h-[40px] sm:min-h-[44px] flex items-center gap-1.5 rounded-sm bg-vert-projecteur hover:bg-craie px-2.5 sm:px-4 py-1.5 text-encre font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap"
               >
-                <UserPlus size={14} weight="bold" />
+                <UserPlus size={14} weight="bold" className="hidden sm:inline" />
                 <span>Inscription</span>
               </Link>
             </div>
           )}
 
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden rounded-xl border border-craie/15 bg-encre/70 p-2 text-craie hover:border-vert-projecteur/50 transition-colors cursor-pointer"
-            aria-label="Menu mobile"
-          >
-            {mobileOpen ? <X size={20} weight="bold" /> : <List size={20} weight="bold" />}
-          </button>
+          {isAuthenticated && (
+            <button
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className="md:hidden min-h-[40px] min-w-[40px] flex items-center justify-center rounded-sm border border-craie/20 bg-encre/70 p-2 text-craie hover:border-vert-projecteur/50 transition-colors cursor-pointer"
+              aria-label="Menu mobile"
+            >
+              {mobileOpen ? <X size={20} weight="bold" /> : <List size={20} weight="bold" />}
+            </button>
+          )}
         </div>
       </div>
 
