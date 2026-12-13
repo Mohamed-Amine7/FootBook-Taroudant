@@ -32,10 +32,11 @@ export class ApiError extends Error {
 
 type Options = Omit<RequestInit, "body"> & {
   body?: unknown;
+  skipAuthRedirect?: boolean;
 };
 
 export async function api<T>(path: string, options: Options = {}): Promise<T> {
-  const { body, headers, ...rest } = options;
+  const { body, headers, skipAuthRedirect, ...rest } = options;
 
   const h = new Headers(headers);
   if (!h.has("Accept")) h.set("Accept", "application/json");
@@ -65,6 +66,7 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
   if (res.status === 401) {
     clearToken();
     if (
+      !skipAuthRedirect &&
       typeof window !== "undefined" &&
       !window.location.pathname.startsWith("/login") &&
       !window.location.pathname.startsWith("/register") &&

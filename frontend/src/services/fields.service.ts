@@ -9,7 +9,10 @@ export interface FieldFilters {
   hasLights?: boolean;
 }
 
-export async function getFields(filters?: FieldFilters): Promise<Field[]> {
+export async function getFields(
+  filters?: FieldFilters,
+  options?: { skipAuthRedirect?: boolean }
+): Promise<Field[]> {
   const params = new URLSearchParams();
   if (filters?.city) params.set("city", filters.city);
   if (filters?.fieldType) params.set("fieldType", filters.fieldType);
@@ -18,7 +21,9 @@ export async function getFields(filters?: FieldFilters): Promise<Field[]> {
   if (filters?.hasLights !== undefined) params.set("hasLights", String(filters.hasLights));
 
   const query = params.toString();
-  return api<Field[]>(`/fields${query ? `?${query}` : ""}`);
+  return api<Field[]>(`/fields${query ? `?${query}` : ""}`, {
+    skipAuthRedirect: options?.skipAuthRedirect,
+  });
 }
 
 export async function getFieldById(id: string): Promise<Field> {

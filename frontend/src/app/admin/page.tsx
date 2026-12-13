@@ -81,7 +81,6 @@ function AdminPageContent() {
   const [editingField, setEditingField] = useState<Field | null>(null);
   const [fName, setFName] = useState("");
   const [fAddress, setFAddress] = useState("");
-  const [fCity, setFCity] = useState("Taroudant");
   const [fPhone, setFPhone] = useState("");
   const [fType, setFType] = useState("5v5");
   const [fSurface, setFSurface] = useState("Gazon synthétique");
@@ -135,7 +134,6 @@ function AdminPageContent() {
     setEditingField(null);
     setFName("");
     setFAddress("");
-    setFCity("Taroudant");
     setFPhone("");
     setFType("5v5");
     setFSurface("Gazon synthétique");
@@ -155,7 +153,6 @@ function AdminPageContent() {
     setEditingField(f);
     setFName(f.name);
     setFAddress(f.address);
-    setFCity(f.city || "Taroudant");
     setFPhone(f.phone || "");
     setFType(f.fieldType);
     setFSurface(f.surfaceType || "Gazon synthétique");
@@ -176,7 +173,7 @@ function AdminPageContent() {
       const payload = {
         name: fName.trim(),
         address: fAddress.trim(),
-        city: fCity.trim() || "Taroudant",
+        city: "Taroudant",
         phone: fPhone.trim() || undefined,
         fieldType: fType,
         surfaceType: fSurface.trim() || undefined,
@@ -893,28 +890,16 @@ function AdminPageContent() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-mono uppercase text-craie/60 block">Adresse *</label>
-                    <input
-                      type="text"
-                      required
-                      value={fAddress}
-                      onChange={(e) => setFAddress(e.target.value)}
-                      placeholder="Avenue Mohammed V"
-                      className="w-full rounded-xl border border-craie/15 bg-nuit-pelouse text-craie px-3 py-2 text-xs font-mono outline-none focus:border-jaune-carton"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-mono uppercase text-craie/60 block">Ville *</label>
-                    <input
-                      type="text"
-                      required
-                      value={fCity}
-                      onChange={(e) => setFCity(e.target.value)}
-                      className="w-full rounded-xl border border-craie/15 bg-nuit-pelouse text-craie px-3 py-2 text-xs font-mono outline-none focus:border-jaune-carton"
-                    />
-                  </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-mono uppercase text-craie/60 block">Adresse *</label>
+                  <input
+                    type="text"
+                    required
+                    value={fAddress}
+                    onChange={(e) => setFAddress(e.target.value)}
+                    placeholder="Avenue Mohammed V"
+                    className="w-full rounded-xl border border-craie/15 bg-nuit-pelouse text-craie px-3 py-2 text-xs font-mono outline-none focus:border-jaune-carton"
+                  />
                 </div>
 
                 <div className="grid grid-cols-3 gap-2.5">

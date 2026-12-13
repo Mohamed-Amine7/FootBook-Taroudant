@@ -1,43 +1,52 @@
 "use client";
 
 import { useState, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 import {
-  Ticket,
   SoccerBall,
   Calendar,
-  Clock,
   MapPin,
   CheckCircle,
   WarningCircle,
   Trophy,
   ArrowRight,
-  ShieldCheck,
+  Wallet,
 } from "@phosphor-icons/react";
-import { useAuth, ProtectedRoute } from "@/context/AuthContext";
-import { getFields, getFieldById, getFieldSlots } from "@/services/fields.service";
+import { ProtectedRoute } from "@/context/AuthContext";
+import { getFields, getFieldById } from "@/services/fields.service";
 import { getMyMatches, getMatchById } from "@/services/matches.service";
 import { createBooking } from "@/services/bookings.service";
 import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
-import { formatDateTime, formatDate, money } from "@/lib/format";
+import { Card } from "@/components/ui/Card";
+import { Chip } from "@/components/ui/Chip";
+import { Ticket } from "@/components/booking/Ticket";
+import { PitchSkeleton } from "@/components/ui/PitchSkeleton";
+import { formatDateTime, money } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { Field, Match } from "@/lib/types";
 
+const CONFETTI_PARTICLES = Array.from({ length: 18 }).map((_, i) => ({
+  id: i,
+  left: `${5 + ((i * 19) % 90)}%`,
+  delay: (i % 5) * 0.08,
+  color: i % 3 === 0 ? "#F4F1E8" : "#C6FF3D",
+}));
+
 function ReserverContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const paramMatchId = searchParams.get("matchId") ?? "";
   const paramFieldId = searchParams.get("fieldId") ?? "";
 
   const [selectedMatchId, setSelectedMatchId] = useState(paramMatchId);
   const [selectedFieldId, setSelectedFieldId] = useState(paramFieldId);
+  const [paymentMode, setPaymentMode] = useState<"onsite" | "split">("split");
   const [notes, setNotes] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successBookingId, setSuccessBookingId] = useState<string | null>(null);
 
-  // Matchs créés par l'utilisateur encore PLANNED
   const { data: myMatches = [], isLoading: loadingMatches } = useQuery({
     queryKey: ["my-matches"],
     queryFn: getMyMatches,
@@ -51,7 +60,6 @@ function ReserverContent() {
     enabled: !!selectedMatchId,
   });
 
-  // Terrains approuvés
   const { data: fields = [], isLoading: loadingFields } = useQuery({
     queryKey: ["fields"],
     queryFn: () => getFields(),
@@ -61,14 +69,6 @@ function ReserverContent() {
     queryKey: ["field", selectedFieldId],
     queryFn: () => getFieldById(selectedFieldId),
     enabled: !!selectedFieldId,
-  });
-
-  // Créneaux du terrain sélectionné à la date du match
-  const matchDateStr = selectedMatch?.startAt ? selectedMatch.startAt.slice(0, 10) : undefined;
-  const { data: slots = [] } = useQuery({
-    queryKey: ["slots", selectedFieldId, matchDateStr],
-    queryFn: () => getFieldSlots(selectedFieldId, matchDateStr),
-    enabled: !!selectedFieldId && !!matchDateStr,
   });
 
   const bookMut = useMutation({
@@ -95,29 +95,63 @@ function ReserverContent() {
     });
   };
 
-  if (successBookingId) {
+  /* ── ÉCRAN DE CONFIRMATION (But + Confettis sobres + Ticket) ─── */
+  if (successBookingId && selectedMatch && selectedField) {
+    const total = (selectedField.pricePerHour * selectedMatch.durationMinutes) / 60;
     return (
-      <div className="min-h-screen bg-nuit-pelouse flex items-center justify-center p-4">
-        <div className="rounded-3xl border border-vert-projecteur/30 bg-encre/95 backdrop-blur-2xl max-w-md w-full p-8 shadow-2xl text-center space-y-6">
-          <div className="w-20 h-20 rounded-full border border-vert-projecteur/40 bg-vert-projecteur/10 text-vert-projecteur flex items-center justify-center mx-auto shadow-lg shadow-vert-projecteur/20">
-            <CheckCircle size={44} weight="fill" />
-          </div>
-          <div className="space-y-2">
-            <h1 className="font-display font-black text-3xl uppercase text-craie">
-              Réservation <span className="text-vert-projecteur">Transmise</span> !
+      <div className="min-h-screen bg-[#0B1F14] stadium-grain py-10 px-4 relative overflow-hidden">
+        {/* Confettis sobres respectant prefers-reduced-motion via CSS */}
+        <div className="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
+          {CONFETTI_PARTICLES.map((p) => (
+            <motion.span
+              key={p.id}
+              initial={{ y: -20, opacity: 1, rotate: 0 }}
+              animate={{ y: "100vh", opacity: 0, rotate: 240 }}
+              transition={{ duration: 2.2, delay: p.delay, ease: "easeOut" }}
+              style={{ left: p.left, backgroundColor: p.color }}
+              className="absolute top-0 w-2.5 h-4 rounded-none"
+            />
+          ))}
+        </div>
+
+        <div className="max-w-xl mx-auto relative z-10 space-y-6">
+          <div className="text-center space-y-2">
+            <Chip variant="hot" icon={<CheckCircle size={13} weight="fill" />}>
+              Coup de sifflet · Réservation envoyée
+            </Chip>
+            <h1 className="font-display font-black text-5xl sm:text-6xl uppercase text-[#F4F1E8] leading-none">
+              C&apos;est <span className="text-[#C6FF3D]">dans la lucarne !</span>
             </h1>
-            <p className="text-xs font-sans text-craie/70 leading-relaxed">
-              Votre demande a été envoyée à la Commune de Taroudant. Vous recevrez une confirmation dès validation de votre créneau.
+            <p className="text-sm text-[#F4F1E8]/75">
+              Ta demande est partie au complexe de Taroudant. Partage déjà le ticket avec ton équipe.
             </p>
           </div>
 
-          <div className="pt-2">
-            <Link
-              href="/mes-reservations"
-              className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-vert-projecteur text-encre font-mono text-xs font-bold uppercase tracking-wider shadow-lg shadow-vert-projecteur/20 hover:bg-vert-projecteur/90 transition-all"
-            >
-              <span>Accéder à mes réservations</span>
-              <ArrowRight size={16} weight="bold" />
+          <Ticket
+            bookingId={successBookingId}
+            fieldName={selectedField.name}
+            fieldType={selectedField.fieldType}
+            address={selectedField.address}
+            homeTeamName={selectedMatch.homeTeamName}
+            awayTeamName={selectedMatch.awayTeamName}
+            startAt={selectedMatch.startAt}
+            durationMinutes={selectedMatch.durationMinutes}
+            totalAmount={total}
+            currency={selectedField.currency}
+            statusLabel="Confirmation en cours"
+          />
+
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link href="/mes-reservations" className="flex-1">
+              <Button variant="booking" size="lg" className="w-full">
+                Mes réservations
+                <ArrowRight size={18} weight="bold" />
+              </Button>
+            </Link>
+            <Link href="/" className="flex-1">
+              <Button variant="outline" size="lg" className="w-full">
+                Retour à l&apos;accueil
+              </Button>
             </Link>
           </div>
         </div>
@@ -125,179 +159,225 @@ function ReserverContent() {
     );
   }
 
+  const estimatedTotal =
+    selectedMatch && selectedField
+      ? (selectedField.pricePerHour * selectedMatch.durationMinutes) / 60
+      : 0;
+
   return (
-    <div className="min-h-screen bg-nuit-pelouse pb-24 text-craie">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <div className="min-h-screen bg-[#0B1F14] stadium-grain pb-24 text-[#F4F1E8]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-8">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-vert-projecteur bg-vert-projecteur/10 px-3 py-1 rounded-full border border-vert-projecteur/20">
-            Processus de Réservation
-          </div>
-          <h1 className="font-display font-black text-3xl sm:text-5xl uppercase tracking-tight text-craie">
-            Réserver un <span className="text-vert-projecteur">Terrain</span>
+          <Chip variant="hot">Feuille de match · Taroudant</Chip>
+          <h1 className="font-display font-black text-4xl sm:text-6xl uppercase tracking-tight text-[#F4F1E8] leading-none">
+            Valide ton <span className="text-[#C6FF3D]">match</span>
           </h1>
-          <p className="font-sans text-sm text-craie/70">
-            Associez un complexe sportif disponible à l'un de vos matchs planifiés.
+          <p className="text-sm text-[#F4F1E8]/70">
+            Associe ton match à une pelouse, choisis le mode de règlement et envoie la feuille de match.
           </p>
         </div>
 
         {errorMsg && (
-          <div className="p-4 rounded-2xl border border-orange-sifflet/40 bg-orange-sifflet/10 text-orange-sifflet font-mono text-xs flex items-center gap-3">
-            <WarningCircle size={20} weight="bold" />
-            <span className="font-sans text-sm">{errorMsg}</span>
+          <div className="p-4 rounded-sm border-2 border-[#FF4B2B] bg-[#07140D] text-[#FF4B2B] text-sm font-bold flex items-center gap-3">
+            <WarningCircle size={20} weight="bold" className="shrink-0" />
+            <span>{errorMsg}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Étape 1 : Choisir le match */}
-          <div className="rounded-3xl border border-craie/10 bg-encre/70 backdrop-blur-xl p-6 sm:p-8 space-y-4 shadow-xl">
-            <div className="flex items-center gap-3 border-b border-craie/10 pb-3">
-              <Trophy size={20} weight="bold" className="text-vert-projecteur" />
-              <h2 className="font-display font-black text-xl uppercase tracking-wide text-craie">
-                1. Sélectionner le match à disputer
-              </h2>
-            </div>
-
-            {loadingMatches ? (
-              <p className="font-mono text-xs text-craie/40 animate-pulse">Chargement de vos matchs…</p>
-            ) : plannedMatches.length === 0 ? (
-              <div className="p-6 rounded-2xl bg-nuit-pelouse/60 border border-craie/10 text-center space-y-3">
-                <p className="font-sans text-sm text-craie/70">
-                  Vous n'avez aucun match planifié prêt pour réservation.
-                </p>
-                <Link
-                  href="/matches"
-                  className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase text-vert-projecteur hover:underline"
-                >
-                  Organiser un match d'abord →
-                </Link>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {plannedMatches.map((m: Match) => {
-                  const selected = selectedMatchId === m.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setSelectedMatchId(m.id)}
-                      className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${
-                        selected
-                          ? "border-vert-projecteur bg-vert-projecteur/15 text-craie shadow-lg shadow-vert-projecteur/10"
-                          : "border-craie/10 bg-nuit-pelouse/40 text-craie/70 hover:border-craie/30"
-                      }`}
-                    >
-                      <div className="font-display font-black text-lg uppercase text-craie">
-                        {m.homeTeamName} <span className="text-orange-sifflet text-sm">VS</span> {m.awayTeamName}
-                      </div>
-                      <div className="font-mono text-xs text-craie/50 mt-1 flex items-center gap-2">
-                        <Calendar size={14} className="text-vert-projecteur" />
-                        <span>{formatDateTime(m.startAt)} · {m.durationMinutes} min</span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* Étape 2 : Choisir le terrain */}
-          <div className="rounded-3xl border border-craie/10 bg-encre/70 backdrop-blur-xl p-6 sm:p-8 space-y-4 shadow-xl">
-            <div className="flex items-center gap-3 border-b border-craie/10 pb-3">
-              <SoccerBall size={20} weight="bold" className="text-vert-projecteur" />
-              <h2 className="font-display font-black text-xl uppercase tracking-wide text-craie">
-                2. Choisir le terrain
-              </h2>
-            </div>
-
-            {loadingFields ? (
-              <p className="font-mono text-xs text-craie/40 animate-pulse">Chargement des terrains…</p>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                {fields.map((f: Field) => {
-                  const selected = selectedFieldId === f.id;
-                  return (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => setSelectedFieldId(f.id)}
-                      className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${
-                        selected
-                          ? "border-vert-projecteur bg-vert-projecteur/15 text-craie shadow-lg shadow-vert-projecteur/10"
-                          : "border-craie/10 bg-nuit-pelouse/40 text-craie/70 hover:border-craie/30"
-                      }`}
-                    >
-                      <div className="font-display font-black text-base uppercase text-craie truncate">
-                        {f.name}
-                      </div>
-                      <div className="font-mono text-xs text-craie/50 flex items-center gap-1 mt-1">
-                        <MapPin size={12} className="text-vert-projecteur" />
-                        <span>{f.city} · {f.fieldType}</span>
-                      </div>
-                      <div className="font-mono text-xs font-bold text-vert-projecteur mt-2">
-                        {money(f.pricePerHour, f.currency)} / h
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* Étape 3 : Récapitulatif & Notes */}
-          {selectedMatch && selectedField && (
-            <div className="rounded-3xl border border-craie/10 bg-encre/80 backdrop-blur-xl p-6 sm:p-8 space-y-6 shadow-xl">
-              <div className="flex items-center gap-3 border-b border-craie/10 pb-3">
-                <Clock size={20} weight="bold" className="text-vert-projecteur" />
-                <h2 className="font-display font-black text-xl uppercase tracking-wide text-craie">
-                  3. Récapitulatif & Instructions
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Colonne gauche : Match, Terrain, Paiement */}
+          <div className="lg:col-span-7 space-y-6">
+            {/* 1. Match */}
+            <Card variant="solid" className="p-5 sm:p-6 space-y-4">
+              <div className="flex items-center gap-2.5 border-b border-[#F4F1E8]/15 pb-3">
+                <Trophy size={20} weight="bold" className="text-[#C6FF3D]" />
+                <h2 className="font-display font-black text-2xl uppercase text-[#F4F1E8]">
+                  1. Ton match
                 </h2>
               </div>
 
-              {/* Summary Box */}
-              <div className="p-4 rounded-2xl bg-nuit-pelouse/80 border border-craie/10 space-y-2 text-xs font-mono">
-                <div className="flex justify-between">
-                  <span className="text-craie/50">Terrain :</span>
-                  <span className="font-bold text-craie">{selectedField.name} ({selectedField.city})</span>
+              {loadingMatches ? (
+                <PitchSkeleton className="min-h-[120px]" label="Chargement de tes matchs" />
+              ) : plannedMatches.length === 0 ? (
+                <div className="p-5 border border-dashed border-[#F4F1E8]/20 text-center space-y-3 rounded-sm">
+                  <p className="text-sm text-[#F4F1E8]/70">
+                    Tu n&apos;as aucun match planifié prêt à être réservé.
+                  </p>
+                  <Link href="/matches">
+                    <Button variant="primary" size="sm">
+                      Créer un match d&apos;abord
+                    </Button>
+                  </Link>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-craie/50">Créneau du match :</span>
-                  <span className="text-vert-projecteur font-bold">{formatDateTime(selectedMatch.startAt)} ({selectedMatch.durationMinutes} min)</span>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {plannedMatches.map((m: Match) => {
+                    const selected = selectedMatchId === m.id;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setSelectedMatchId(m.id)}
+                        className={cn(
+                          "min-h-[72px] text-left p-4 rounded-sm border-2 transition-all cursor-pointer",
+                          selected
+                            ? "border-[#C6FF3D] bg-[#0B1F14] shadow-[4px_4px_0_#C6FF3D]"
+                            : "border-[#F4F1E8]/15 bg-[#0B1F14]/60 hover:border-[#C6FF3D]/60"
+                        )}
+                      >
+                        <div className="font-display font-black text-xl uppercase text-[#F4F1E8] leading-tight">
+                          {m.homeTeamName} <span className="text-[#FF4B2B] text-base">VS</span> {m.awayTeamName}
+                        </div>
+                        <div className="text-xs text-[#F4F1E8]/65 mt-1.5 flex items-center gap-1.5 tabular-nums">
+                          <Calendar size={14} weight="bold" className="text-[#C6FF3D]" />
+                          <span>{formatDateTime(m.startAt)} · {m.durationMinutes} min</span>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
-                <div className="flex justify-between border-t border-craie/10 pt-2 text-sm">
-                  <span className="text-craie/70 font-semibold">Montant total estimé :</span>
-                  <span className="text-jaune-carton font-black">
-                    {money((selectedField.pricePerHour * selectedMatch.durationMinutes) / 60, selectedField.currency)}
-                  </span>
-                </div>
+              )}
+            </Card>
+
+            {/* 2. Terrain */}
+            <Card variant="solid" className="p-5 sm:p-6 space-y-4">
+              <div className="flex items-center gap-2.5 border-b border-[#F4F1E8]/15 pb-3">
+                <SoccerBall size={20} weight="bold" className="text-[#C6FF3D]" />
+                <h2 className="font-display font-black text-2xl uppercase text-[#F4F1E8]">
+                  2. Ta pelouse
+                </h2>
               </div>
 
-              {/* Notes */}
+              {loadingFields ? (
+                <PitchSkeleton className="min-h-[120px]" label="Chargement des terrains" />
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {fields.map((f: Field) => {
+                    const selected = selectedFieldId === f.id;
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setSelectedFieldId(f.id)}
+                        className={cn(
+                          "min-h-[84px] text-left p-4 rounded-sm border-2 transition-all cursor-pointer",
+                          selected
+                            ? "border-[#C6FF3D] bg-[#0B1F14] shadow-[4px_4px_0_#C6FF3D]"
+                            : "border-[#F4F1E8]/15 bg-[#0B1F14]/60 hover:border-[#C6FF3D]/60"
+                        )}
+                      >
+                        <div className="font-display font-black text-xl uppercase text-[#F4F1E8] truncate">
+                          {f.name}
+                        </div>
+                        <div className="text-xs text-[#F4F1E8]/60 flex items-center gap-1 mt-1">
+                          <MapPin size={12} weight="bold" className="text-[#C6FF3D]" />
+                          <span>Taroudant · {f.fieldType}</span>
+                        </div>
+                        <div className="text-sm font-black text-[#C6FF3D] mt-2 tabular-nums">
+                          {money(f.pricePerHour, f.currency)} / h
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </Card>
+
+            {/* 3. Paiement & Consignes */}
+            <Card variant="solid" className="p-5 sm:p-6 space-y-4">
+              <div className="flex items-center gap-2.5 border-b border-[#F4F1E8]/15 pb-3">
+                <Wallet size={20} weight="bold" className="text-[#C6FF3D]" />
+                <h2 className="font-display font-black text-2xl uppercase text-[#F4F1E8]">
+                  3. Règlement sur place
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setPaymentMode("split")}
+                  className={cn(
+                    "min-h-[64px] p-3.5 text-left rounded-sm border-2 cursor-pointer transition-colors",
+                    paymentMode === "split"
+                      ? "border-[#C6FF3D] bg-[#0B1F14]"
+                      : "border-[#F4F1E8]/15 bg-[#0B1F14]/50"
+                  )}
+                >
+                  <div className="text-xs font-bold uppercase text-[#C6FF3D]">Cotisation équipe</div>
+                  <div className="text-xs text-[#F4F1E8]/75 mt-0.5">
+                    Partage la note entre joueurs au vestiaire
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPaymentMode("onsite")}
+                  className={cn(
+                    "min-h-[64px] p-3.5 text-left rounded-sm border-2 cursor-pointer transition-colors",
+                    paymentMode === "onsite"
+                      ? "border-[#C6FF3D] bg-[#0B1F14]"
+                      : "border-[#F4F1E8]/15 bg-[#0B1F14]/50"
+                  )}
+                >
+                  <div className="text-xs font-bold uppercase text-[#F4F1E8]">Capitaine règle tout</div>
+                  <div className="text-xs text-[#F4F1E8]/75 mt-0.5">
+                    Paiement en direct à l&apos;arrivée au terrain
+                  </div>
+                </button>
+              </div>
+
               <div className="space-y-1.5">
-                <label className="font-mono text-xs uppercase text-craie/60 block">
-                  Remarques ou consignes pour la Commune (optionnel)
+                <label htmlFor="booking-notes" className="text-xs font-bold uppercase tracking-wider text-[#F4F1E8]/65 block">
+                  Note pour le complexe (optionnel)
                 </label>
                 <textarea
+                  id="booking-notes"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={2}
-                  placeholder="Ex : Besoin de chasubles, ballons fournis…"
-                  className="w-full rounded-xl border border-craie/15 bg-nuit-pelouse text-craie px-3.5 py-2.5 text-sm outline-none focus:border-vert-projecteur resize-none"
+                  placeholder="Ex : Besoin de chasubles ou ballon…"
+                  className="w-full rounded-sm border border-[#F4F1E8]/20 bg-[#0B1F14] text-[#F4F1E8] px-3.5 py-2.5 text-sm outline-none focus:border-[#C6FF3D] resize-none"
                 />
               </div>
 
-              <div className="pt-2">
-                <Button
-                  type="submit"
-                  variant="booking"
-                  size="lg"
-                  loading={bookMut.isPending}
-                  className="w-full sm:w-auto shadow-lg shadow-vert-projecteur/25"
-                >
-                  Envoyer la demande de réservation
-                </Button>
-              </div>
-            </div>
-          )}
+              <Button
+                type="submit"
+                variant="booking"
+                size="lg"
+                loading={bookMut.isPending}
+                disabled={!selectedMatchId || !selectedFieldId}
+                className="w-full"
+              >
+                Confirmer la feuille de match
+              </Button>
+            </Card>
+          </div>
+
+          {/* Colonne droite : Aperçu Ticket Feuille de match */}
+          <div className="lg:col-span-5 lg:sticky lg:top-20">
+            {selectedMatch && selectedField ? (
+              <Ticket
+                fieldName={selectedField.name}
+                fieldType={selectedField.fieldType}
+                address={selectedField.address}
+                homeTeamName={selectedMatch.homeTeamName}
+                awayTeamName={selectedMatch.awayTeamName}
+                startAt={selectedMatch.startAt}
+                durationMinutes={selectedMatch.durationMinutes}
+                totalAmount={estimatedTotal}
+                currency={selectedField.currency}
+                statusLabel="Aperçu feuille de match"
+              />
+            ) : (
+              <Card variant="outline" className="p-8 text-center space-y-3 border-dashed">
+                <span className="text-xs font-bold uppercase tracking-widest text-[#C6FF3D]">
+                  Feuille de match
+                </span>
+                <p className="text-sm text-[#F4F1E8]/65">
+                  Sélectionne ton match et ton terrain à gauche pour générer ton ticket et calculer la part par joueur.
+                </p>
+              </Card>
+            )}
+          </div>
         </form>
       </div>
     </div>

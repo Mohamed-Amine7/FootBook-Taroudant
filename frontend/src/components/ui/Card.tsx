@@ -4,13 +4,15 @@ import { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
-  variant?: "glass" | "solid" | "glow" | "outline";
+  variant?: "glass" | "solid" | "glow" | "outline" | "pitch" | "ticket";
   hoverEffect?: boolean;
+  watermark?: string;
 }
 
 export function Card({
-  variant = "glass",
+  variant = "solid",
   hoverEffect = false,
+  watermark,
   className,
   children,
   ...props
@@ -18,21 +20,29 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-2xl transition-all duration-300",
-        variant === "glass" &&
-          "bg-encre/70 backdrop-blur-xl border border-craie/10 shadow-xl shadow-black/20",
-        variant === "solid" &&
-          "bg-encre border border-craie/10 shadow-lg shadow-black/30",
-        variant === "glow" &&
-          "bg-gradient-to-br from-encre/90 to-nuit-pelouse/70 backdrop-blur-xl border border-vert-projecteur/20 shadow-xl shadow-vert-projecteur/5",
+        "relative overflow-hidden rounded-sm transition-all duration-200",
+        (variant === "glass" || variant === "solid") &&
+          "bg-[#07140D] border border-[#F4F1E8]/15",
+        (variant === "glow" || variant === "pitch") &&
+          "bg-[#07140D] border-2 border-[#C6FF3D]/60 shadow-[4px_4px_0_#C6FF3D]",
         variant === "outline" &&
-          "bg-transparent border border-craie/15",
+          "bg-transparent border border-[#F4F1E8]/25",
+        variant === "ticket" &&
+          "bg-[#F4F1E8] text-[#0B1F14] border-2 border-[#07140D] shadow-[6px_6px_0_#07140D]",
         hoverEffect &&
-          "hover:-translate-y-1 hover:border-vert-projecteur/40 hover:shadow-2xl hover:shadow-vert-projecteur/10",
+          "hover:-translate-y-0.5 hover:border-[#C6FF3D] hover:shadow-[4px_4px_0_#C6FF3D]",
         className
       )}
       {...props}
     >
+      {watermark && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute -right-2 -bottom-5 font-display font-black text-[7rem] leading-none text-[#F4F1E8]/[0.04]"
+        >
+          {watermark}
+        </span>
+      )}
       {children}
     </div>
   );
