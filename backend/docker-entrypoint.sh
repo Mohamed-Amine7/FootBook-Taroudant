@@ -7,6 +7,8 @@ DB_NAME="${DB_NAME:-football_booking}"
 DB_USER="${DB_USER:-postgres}"
 DB_PASSWORD="${DB_PASSWORD:-postgres}"
 
+export JAVA_OPTS="${JAVA_OPTS:--Xms64m -Xmx280m -XX:MetaspaceSize=64m -XX:MaxMetaspaceSize=128m -Djava.net.preferIPv4Stack=true -Djava.awt.headless=true -Djava.security.manager=allow}"
+
 exec /opt/jboss/wildfly/bin/standalone.sh \
   -b 0.0.0.0 \
   "-Ddb.url=jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}" \
