@@ -1,5 +1,5 @@
 # Example Environment Variables:
-# JWT_SECRET=change-me-to-a-very-strong-secret-at-least-32-chars-long
+# JWT_SECRET=
 # DB_USER=postgres
 # DB_PASSWORD=your_password
 cors.allowed.origins=http://localhost:3000

@@ -1,0 +1,11 @@
+embed-server --server-config=standalone.xml --std-out=echo
+
+module add --name=org.postgresql --resources=/tmp/postgresql.jar --dependencies=jakarta.api,jakarta.transaction.api
+
+/subsystem=datasources/jdbc-driver=postgresql:add(driver-name=postgresql,driver-module-name=org.postgresql,driver-xa-datasource-class-name=org.postgresql.xa.PGXADataSource)
+
+/subsystem=datasources/data-source=FootballBookingDS:add(jndi-name=java:jboss/datasources/FootballBookingDS,driver-name=postgresql,connection-url="jdbc:postgresql://${env.DB_HOST:db}:${env.DB_PORT:5432}/${env.DB_NAME:football_booking}",user-name="${env.DB_USER:postgres}",password="${env.DB_PASSWORD:postgres}",valid-connection-checker-class-name="org.jboss.jca.adapters.jdbc.extensions.postgres.PostgreSQLValidConnectionChecker",exception-sorter-class-name="org.jboss.jca.adapters.jdbc.extensions.postgres.PostgreSQLExceptionSorter")
+
+/socket-binding-group=standard-sockets/socket-binding=http:write-attribute(name=port,value="${env.PORT:8080}")
+
+stop-embedded-server

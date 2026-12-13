@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Prévient les collisions de création de dossiers concurrentes sur Windows
+  output: "standalone",
   experimental: {
     cpus: 1,
   },

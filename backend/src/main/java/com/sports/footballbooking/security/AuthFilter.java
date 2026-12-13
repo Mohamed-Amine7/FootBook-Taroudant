@@ -124,6 +124,9 @@ public class AuthFilter implements ContainerRequestFilter {
             if (normalized.matches("(?i)^fields/[0-9a-fA-F\\-]+$")) {
                 return true;
             }
+            if (normalized.matches("(?i)^fields/[0-9a-fA-F\\-]+/photo$")) {
+                return true;
+            }
             if (normalized.matches("(?i)^fields/[0-9a-fA-F\\-]+/slots.*$")) {
                 return true;
             }
