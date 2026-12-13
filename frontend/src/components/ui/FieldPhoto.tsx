@@ -17,8 +17,6 @@ export function FieldPhoto({ photoUrl, alt, className = "", fallbackClassName = 
 
   useEffect(() => {
     if (!photoUrl) {
-      setObjectUrl(null);
-      setHasError(false);
       return;
     }
 
@@ -66,8 +64,8 @@ export function FieldPhoto({ photoUrl, alt, className = "", fallbackClassName = 
 
   if (!photoUrl || hasError) {
     return (
-      <div className={`flex items-center justify-center bg-encre/40 text-craie/30 font-mono text-xs uppercase ${className} ${fallbackClassName}`}>
-        <span>⚽ Pas de photo</span>
+      <div className={`flex items-center justify-center bg-[#07140D] text-[#F4F1E8]/35 text-xs font-bold uppercase tracking-widest ${className} ${fallbackClassName}`}>
+        <span>Terrain Taroudant</span>
       </div>
     );
   }

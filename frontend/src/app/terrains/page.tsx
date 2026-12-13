@@ -5,8 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
-  MagnifyingGlass,
-  Funnel,
   List,
   SquaresFour,
   X,
@@ -14,22 +12,18 @@ import {
   House,
   ArrowsDownUp,
   MapPin,
-  SoccerBall,
 } from "@phosphor-icons/react";
 import { FieldCard } from "@/components/ui/FieldCard";
+import { PitchPlan } from "@/components/booking/PitchPlan";
+import { PitchSkeleton } from "@/components/ui/PitchSkeleton";
 import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
 import { getFields, type FieldFilters } from "@/services/fields.service";
 import { cn } from "@/lib/utils";
-import { MOROCCAN_CITIES } from "@/lib/constants";
 import { ProtectedRoute } from "@/context/AuthContext";
 
-const CITY_OPTIONS = [
-  { value: "", label: "Toutes les villes" },
-  ...MOROCCAN_CITIES.map((c) => ({ value: c, label: c })),
-];
-
 const FORMAT_OPTIONS = [
-  { value: "", label: "Tous formats" },
+  { value: "", label: "Tous" },
   { value: "5v5", label: "5 vs 5" },
   { value: "7v7", label: "7 vs 7" },
   { value: "11v11", label: "11 vs 11" },
@@ -46,7 +40,6 @@ function TerrainsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const [searchCity, setSearchCity] = useState(searchParams.get("city") ?? "");
   const [format, setFormat] = useState(searchParams.get("fieldType") ?? "");
   const [maxPrice, setMaxPrice] = useState<number>(0);
   const [indoorOnly, setIndoorOnly] = useState<boolean>(false);
@@ -56,14 +49,18 @@ function TerrainsContent() {
 
   const queryFilters: FieldFilters = useMemo(
     () => ({
-      city: searchCity.trim() || undefined,
       fieldType: format || undefined,
       maxPrice: maxPrice > 0 ? maxPrice : undefined,
       indoor: indoorOnly ? true : undefined,
       hasLights: lightsOnly ? true : undefined,
     }),
-    [searchCity, format, maxPrice, indoorOnly, lightsOnly]
+    [format, maxPrice, indoorOnly, lightsOnly]
   );
+
+  const { data: allFields = [] } = useQuery({
+    queryKey: ["fields-all"],
+    queryFn: () => getFields(),
+  });
 
   const { data: rawFields = [], isLoading } = useQuery({
     queryKey: ["fields", queryFilters],
@@ -83,14 +80,12 @@ function TerrainsContent() {
   }, [rawFields, sortBy]);
 
   const activeFiltersCount =
-    (searchCity ? 1 : 0) +
     (format ? 1 : 0) +
     (maxPrice > 0 ? 1 : 0) +
     (indoorOnly ? 1 : 0) +
     (lightsOnly ? 1 : 0);
 
   const resetAllFilters = () => {
-    setSearchCity("");
     setFormat("");
     setMaxPrice(0);
     setIndoorOnly(false);
@@ -98,228 +93,187 @@ function TerrainsContent() {
   };
 
   return (
-    <div className="min-h-screen bg-nuit-pelouse text-craie pb-24">
-      {/* ── Page Header ─────────────────────────────────────────── */}
-      <div className="border-b border-craie/10 bg-encre/60 backdrop-blur-xl py-10 px-4 sm:px-6">
+    <div className="min-h-screen bg-[#0B1F14] stadium-grain text-[#F4F1E8] pb-24">
+      {/* ── En-tête Stade ────────────────────────────────────────── */}
+      <div className="border-b border-[#F4F1E8]/15 bg-[#07140D] py-8 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-vert-projecteur bg-vert-projecteur/10 px-3 py-1 rounded-full border border-vert-projecteur/20">
-              Catalogue officiel · FootBook
-            </div>
-            <h1 className="font-display text-4xl sm:text-6xl font-black uppercase text-craie tracking-tight leading-none">
-              Trouver un <span className="text-vert-projecteur">terrain</span>
+            <Chip variant="hot" icon={<MapPin size={12} weight="fill" />}>
+              Taroudant · En nocturne
+            </Chip>
+            <h1 className="font-display text-4xl sm:text-6xl font-black uppercase text-[#F4F1E8] tracking-tight leading-none">
+              Terrains du <span className="text-[#C6FF3D]">complexe</span>
             </h1>
-            <p className="text-sm text-craie/70 font-sans max-w-xl">
-              Parcourez les meilleures pelouses synthétiques et indoor disponibles près de chez vous.
+            <p className="text-sm text-[#F4F1E8]/70 max-w-xl">
+              Tape sur la zone du plan ou filtre par format pour trouver ta pelouse ce soir.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="rounded-xl border border-craie/15 bg-encre/70 px-4 py-2 font-mono text-xs text-craie/70">
-              <strong className="text-vert-projecteur font-black text-sm">{sortedFields.length}</strong> terrain(s) trouvé(s)
+            <div className="min-h-[44px] flex items-center rounded-sm border border-[#F4F1E8]/20 bg-[#0B1F14] px-4 text-xs font-bold tabular-nums text-[#F4F1E8]/80">
+              <strong className="text-[#C6FF3D] text-base mr-1.5">{sortedFields.length}</strong> terrain(s)
             </div>
 
-            {/* Toggle View Mode */}
-            <div className="rounded-xl border border-craie/15 bg-encre/70 p-1 flex items-center">
+            <div className="rounded-sm border border-[#F4F1E8]/20 bg-[#0B1F14] p-1 flex items-center">
               <button
+                type="button"
                 onClick={() => setViewMode("grid")}
                 className={cn(
-                  "p-2 rounded-lg transition-colors cursor-pointer",
+                  "min-h-[36px] min-w-[36px] flex items-center justify-center rounded-sm transition-colors cursor-pointer",
                   viewMode === "grid"
-                    ? "bg-vert-projecteur text-encre"
-                    : "text-craie/50 hover:text-craie"
+                    ? "bg-[#C6FF3D] text-[#0B1F14]"
+                    : "text-[#F4F1E8]/60 hover:text-[#F4F1E8]"
                 )}
                 title="Vue grille"
                 aria-label="Vue grille"
               >
-                <SquaresFour size={16} weight="bold" />
+                <SquaresFour size={18} weight="bold" />
               </button>
               <button
+                type="button"
                 onClick={() => setViewMode("list")}
                 className={cn(
-                  "p-2 rounded-lg transition-colors cursor-pointer",
+                  "min-h-[36px] min-w-[36px] flex items-center justify-center rounded-sm transition-colors cursor-pointer",
                   viewMode === "list"
-                    ? "bg-vert-projecteur text-encre"
-                    : "text-craie/50 hover:text-craie"
+                    ? "bg-[#C6FF3D] text-[#0B1F14]"
+                    : "text-[#F4F1E8]/60 hover:text-[#F4F1E8]"
                 )}
                 title="Vue liste"
                 aria-label="Vue liste"
               >
-                <List size={16} weight="bold" />
+                <List size={18} weight="bold" />
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* ── Filter Bar ─────────────────────────────────────────────── */}
-      <div className="border-b border-craie/10 bg-encre/40 backdrop-blur-md px-4 sm:px-6 py-5">
-        <div className="max-w-7xl mx-auto space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            {/* City Selector */}
-            <div className="md:col-span-2 flex items-center rounded-2xl border border-craie/15 bg-encre/80 px-4 py-2.5 focus-within:border-vert-projecteur/50 transition-all">
-              <MapPin size={18} weight="bold" className="text-vert-projecteur shrink-0 mr-3" />
-              <select
-                value={searchCity}
-                onChange={(e) => setSearchCity(e.target.value)}
-                className="w-full bg-transparent text-craie text-sm font-sans outline-none cursor-pointer"
-                aria-label="Filtrer par ville"
-              >
-                {CITY_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value} className="bg-encre text-craie">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+        {/* ── Plan du complexe interactif ─────────────────────────── */}
+        <PitchPlan
+          fields={allFields}
+          selectedFormat={format}
+          onSelectFormat={setFormat}
+          onSelectField={(fieldId) => router.push(`/terrains/${fieldId}`)}
+        />
+
+        {/* ── Barre de filtres tactiles ───────────────────────────── */}
+        <div className="border border-[#F4F1E8]/15 bg-[#07140D] p-4 rounded-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {FORMAT_OPTIONS.map((opt) => {
+                const active = format === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setFormat(opt.value)}
+                    className={cn(
+                      "min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-sm border transition-colors cursor-pointer",
+                      active
+                        ? "border-[#C6FF3D] bg-[#C6FF3D] text-[#0B1F14]"
+                        : "border-[#F4F1E8]/20 bg-[#0B1F14] text-[#F4F1E8]/70 hover:border-[#C6FF3D]"
+                    )}
+                  >
                     {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+                  </button>
+                );
+              })}
 
-            {/* Sorting */}
-            <div className="flex items-center rounded-2xl border border-craie/15 bg-encre/80 px-4 py-2.5 focus-within:border-vert-projecteur/50 transition-all">
-              <ArrowsDownUp size={18} weight="bold" className="text-vert-projecteur shrink-0 mr-3" />
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                className="w-full bg-transparent text-craie text-xs uppercase font-mono tracking-wider outline-none cursor-pointer"
-                aria-label="Trier par"
-              >
-                <option value="price-asc" className="bg-encre text-craie">
-                  Prix : Moins cher d'abord
-                </option>
-                <option value="price-desc" className="bg-encre text-craie">
-                  Prix : Plus cher d'abord
-                </option>
-                <option value="name" className="bg-encre text-craie">
-                  Nom : Ordre alphabétique
-                </option>
-              </select>
-            </div>
-          </div>
-
-          {/* Filter Pills */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-            <div className="flex flex-wrap items-center gap-4">
-              {/* Format */}
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-craie/40 mr-1">
-                  Format :
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {FORMAT_OPTIONS.map((opt) => {
-                    const active = format === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        onClick={() => setFormat(opt.value)}
-                        className={cn(
-                          "px-3 py-1 text-xs font-mono font-bold uppercase rounded-xl border transition-all cursor-pointer",
-                          active
-                            ? "border-vert-projecteur bg-vert-projecteur text-encre shadow-sm shadow-vert-projecteur/20"
-                            : "border-craie/10 bg-craie/5 text-craie/60 hover:text-craie hover:bg-craie/10"
-                        )}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Budget */}
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-craie/40 mr-1">
-                  Budget :
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {PRICE_OPTIONS.map((opt) => {
-                    const active = maxPrice === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        onClick={() => setMaxPrice(opt.value)}
-                        className={cn(
-                          "px-3 py-1 text-xs font-mono font-bold uppercase rounded-xl border transition-all cursor-pointer",
-                          active
-                            ? "border-jaune-carton bg-jaune-carton text-encre shadow-sm shadow-jaune-carton/20"
-                            : "border-craie/10 bg-craie/5 text-craie/60 hover:text-craie hover:bg-craie/10"
-                        )}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Amenities */}
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-craie/40 mr-1">
-                  Options :
-                </span>
-                <div className="flex gap-1.5">
+              {PRICE_OPTIONS.map((opt) => {
+                const active = maxPrice === opt.value;
+                return (
                   <button
-                    onClick={() => setIndoorOnly(!indoorOnly)}
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setMaxPrice(opt.value)}
                     className={cn(
-                      "flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-bold uppercase rounded-xl border transition-all cursor-pointer",
-                      indoorOnly
-                        ? "border-orange-sifflet bg-orange-sifflet text-craie shadow-sm"
-                        : "border-craie/10 bg-craie/5 text-craie/60 hover:text-craie"
+                      "min-h-[44px] px-3.5 py-2 text-xs font-bold uppercase tracking-wider rounded-sm border transition-colors cursor-pointer tabular-nums",
+                      active
+                        ? "border-[#F4F1E8] bg-[#F4F1E8] text-[#0B1F14]"
+                        : "border-[#F4F1E8]/20 bg-[#0B1F14] text-[#F4F1E8]/70 hover:border-[#F4F1E8]"
                     )}
                   >
-                    <House size={14} weight="bold" />
-                    Indoor
+                    {opt.label}
                   </button>
+                );
+              })}
 
-                  <button
-                    onClick={() => setLightsOnly(!lightsOnly)}
-                    className={cn(
-                      "flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-bold uppercase rounded-xl border transition-all cursor-pointer",
-                      lightsOnly
-                        ? "border-vert-projecteur bg-vert-projecteur text-encre shadow-sm"
-                        : "border-craie/10 bg-craie/5 text-craie/60 hover:text-craie"
-                    )}
-                  >
-                    <Lightning size={14} weight="fill" />
-                    Éclairé
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {activeFiltersCount > 0 && (
               <button
-                onClick={resetAllFilters}
-                className="flex items-center gap-1.5 text-xs font-mono font-bold text-orange-sifflet hover:underline uppercase tracking-wider transition-colors ml-auto cursor-pointer"
+                type="button"
+                onClick={() => setIndoorOnly(!indoorOnly)}
+                className={cn(
+                  "min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold uppercase tracking-wider rounded-sm border transition-colors cursor-pointer",
+                  indoorOnly
+                    ? "border-[#FF4B2B] bg-[#FF4B2B] text-[#F4F1E8]"
+                    : "border-[#F4F1E8]/20 bg-[#0B1F14] text-[#F4F1E8]/70 hover:border-[#FF4B2B]"
+                )}
               >
-                <X size={14} weight="bold" />
-                Effacer les filtres ({activeFiltersCount})
+                <House size={14} weight="bold" />
+                Couvert
               </button>
-            )}
+
+              <button
+                type="button"
+                onClick={() => setLightsOnly(!lightsOnly)}
+                className={cn(
+                  "min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold uppercase tracking-wider rounded-sm border transition-colors cursor-pointer",
+                  lightsOnly
+                    ? "border-[#C6FF3D] bg-[#C6FF3D] text-[#0B1F14]"
+                    : "border-[#F4F1E8]/20 bg-[#0B1F14] text-[#F4F1E8]/70 hover:border-[#C6FF3D]"
+                )}
+              >
+                <Lightning size={14} weight="fill" />
+                Nocturne
+              </button>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="min-h-[44px] flex items-center rounded-sm border border-[#F4F1E8]/20 bg-[#0B1F14] px-3">
+                <ArrowsDownUp size={16} weight="bold" className="text-[#C6FF3D] mr-2 shrink-0" />
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                  className="bg-transparent text-[#F4F1E8] text-xs font-bold uppercase tracking-wider outline-none cursor-pointer"
+                  aria-label="Trier par"
+                >
+                  <option value="price-asc" className="bg-[#07140D]">Prix croissant</option>
+                  <option value="price-desc" className="bg-[#07140D]">Prix décroissant</option>
+                  <option value="name" className="bg-[#07140D]">Nom A-Z</option>
+                </select>
+              </div>
+
+              {activeFiltersCount > 0 && (
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3 text-xs font-bold text-[#FF4B2B] hover:underline uppercase tracking-wider cursor-pointer"
+                >
+                  <X size={14} weight="bold" />
+                  Effacer ({activeFiltersCount})
+                </button>
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* ── Results Grid ───────────────────────────────────────────── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+        {/* ── Résultats ───────────────────────────────────────────── */}
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className="rounded-3xl border border-craie/10 bg-encre/40 h-80 animate-pulse"
-              />
-            ))}
+            <PitchSkeleton label="Chargement des terrains" />
+            <PitchSkeleton />
+            <PitchSkeleton />
           </div>
         ) : sortedFields.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-craie/20 p-16 text-center max-w-md mx-auto my-12 bg-encre/30 space-y-4">
-            <SoccerBall size={48} className="mx-auto text-craie/30" />
-            <h3 className="font-display text-2xl font-black uppercase text-craie">
-              Aucun terrain correspondant
+          <div className="border-2 border-dashed border-[#F4F1E8]/20 p-12 text-center max-w-md mx-auto space-y-4 rounded-sm">
+            <h3 className="font-display text-3xl font-black uppercase text-[#F4F1E8]">
+              Aucun terrain trouvé
             </h3>
-            <p className="text-craie/60 text-sm font-sans">
-              Modifiez vos critères ou réinitialisez les filtres pour afficher l'ensemble des terrains disponibles.
+            <p className="text-[#F4F1E8]/65 text-sm">
+              Ajuste tes critères pour voir les autres pelouses disponibles.
             </p>
             <Button variant="primary" size="sm" onClick={resetAllFilters}>
-              Réinitialiser les filtres
+              Tout afficher
             </Button>
           </div>
         ) : (
@@ -333,12 +287,14 @@ function TerrainsContent() {
             {sortedFields.map((field, i) => (
               <motion.div
                 key={field.id}
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: i * 0.03 }}
+                transition={{ duration: 0.25, delay: i * 0.03 }}
               >
                 <FieldCard
                   field={field}
+                  index={i}
+                  isHot={i === 0}
                   onClick={() => router.push(`/terrains/${field.id}`)}
                 />
               </motion.div>
