@@ -112,6 +112,26 @@ public class FieldRepository {
         em.persist(field);
     }
 
+    public boolean hasActiveBookings(UUID fieldId) {
+        Long count = em.createQuery(
+                        "SELECT COUNT(b) FROM Booking b WHERE b.field.id = :fieldId " +
+                        "AND b.status IN (com.sports.footballbooking.entity.Booking.BookingStatus.PENDING, " +
+                        "com.sports.footballbooking.entity.Booking.BookingStatus.CONFIRMED)", Long.class)
+                .setParameter("fieldId", fieldId)
+                .getSingleResult();
+        return count != null && count > 0;
+    }
+
+    public int deleteBookingsByFieldId(UUID fieldId) {
+        return em.createQuery("DELETE FROM Booking b WHERE b.field.id = :fieldId")
+                .setParameter("fieldId", fieldId)
+                .executeUpdate();
+    }
+
+    public void delete(Field field) {
+        em.remove(em.contains(field) ? field : em.merge(field));
+    }
+
     public Map<String, Long> countByStatus() {
         List<Object[]> rows = em.createQuery(
                 "SELECT f.status, COUNT(f) FROM Field f GROUP BY f.status", Object[].class)

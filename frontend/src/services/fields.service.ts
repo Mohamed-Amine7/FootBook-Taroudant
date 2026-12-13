@@ -43,6 +43,10 @@ export async function updateField(id: string, data: Partial<Field>): Promise<Fie
   return api<Field>(`/fields/${id}`, { method: "PUT", body: data });
 }
 
+export async function deleteField(id: string): Promise<void> {
+  await api(`/fields/${id}`, { method: "DELETE" });
+}
+
 export async function uploadFieldPhoto(fieldId: string, file: File): Promise<Field> {
   const formData = new FormData();
   formData.append("file", file);

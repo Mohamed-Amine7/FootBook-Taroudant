@@ -246,6 +246,27 @@ public class FieldService {
         }
     }
 
+    @Transactional
+    public void deleteField(UUID fieldId, boolean isAdmin) {
+        if (!isAdmin) {
+            throw new ForbiddenException("Seule la Commune de Taroudant (Admin) peut supprimer ce terrain");
+        }
+
+        Field field = fieldRepository.findById(fieldId)
+                .orElseThrow(() -> new NotFoundException("Terrain introuvable"));
+
+        if (fieldRepository.hasActiveBookings(fieldId)) {
+            throw new BadRequestException("Ce terrain a des réservations en attente ou confirmées. Annulez-les avant de le supprimer.");
+        }
+
+        if (field.getPhotoFilename() != null && !field.getPhotoFilename().isBlank()) {
+            photoStorageService.deletePhoto(field.getPhotoFilename());
+        }
+
+        fieldRepository.deleteBookingsByFieldId(fieldId);
+        fieldRepository.delete(field);
+    }
+
     public record PhotoData(byte[] bytes, String contentType) {}
 
     public PhotoData getPhoto(UUID fieldId, UUID callerId, boolean isAdmin) {

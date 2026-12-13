@@ -77,6 +77,15 @@ public class FieldResource {
         return fieldService.updateField(id, callerId, isAdmin, req);
     }
 
+    @DELETE
+    @Path("/{id}")
+    @RolesAllowed("ADMIN")
+    public Response deleteField(@PathParam("id") UUID id, @Context SecurityContext sec) {
+        boolean isAdmin = sec.isUserInRole("ADMIN");
+        fieldService.deleteField(id, isAdmin);
+        return Response.noContent().build();
+    }
+
     @PUT
     @Path("/{id}/photo")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
