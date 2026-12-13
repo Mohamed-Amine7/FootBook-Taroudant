@@ -1,8 +1,6 @@
 embed-server --server-config=standalone.xml --std-out=echo
 
-module add --name=org.postgresql --resources=/tmp/postgresql.jar --dependencies=jakarta.api,jakarta.transaction.api
-
-/subsystem=datasources/jdbc-driver=postgresql:add(driver-name=postgresql,driver-module-name=org.postgresql,driver-xa-datasource-class-name=org.postgresql.xa.PGXADataSource)
+/subsystem=ee:write-attribute(name=spec-descriptor-property-replacement,value=true)
 
 /socket-binding-group=standard-sockets/socket-binding=http:write-attribute(name=port,value="${env.PORT:8080}")
 

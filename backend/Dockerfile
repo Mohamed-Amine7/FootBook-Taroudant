@@ -12,12 +12,9 @@ RUN mvn -B clean package -DskipTests
 FROM quay.io/wildfly/wildfly:34.0.0.Final-jdk17
 USER root
 
-ADD https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.4/postgresql-42.7.4.jar /tmp/postgresql.jar
-RUN chmod 644 /tmp/postgresql.jar
-
 COPY configure-wildfly.cli /tmp/configure-wildfly.cli
 RUN /opt/jboss/wildfly/bin/jboss-cli.sh --file=/tmp/configure-wildfly.cli \
- && rm -f /tmp/postgresql.jar /tmp/configure-wildfly.cli \
+ && rm -f /tmp/configure-wildfly.cli \
  && chown -R jboss:root /opt/jboss/wildfly/standalone
 
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
