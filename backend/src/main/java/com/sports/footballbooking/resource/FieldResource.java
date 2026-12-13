@@ -84,20 +84,36 @@ public class FieldResource {
     public FieldResponse uploadPhoto(
             @PathParam("id") UUID id,
             @Context SecurityContext sec,
-            List<jakarta.ws.rs.core.EntityPart> parts) throws java.io.IOException {
+            @Context jakarta.servlet.http.HttpServletRequest request,
+            List<jakarta.ws.rs.core.EntityPart> parts) throws java.io.IOException, jakarta.servlet.ServletException {
         UUID callerId = UUID.fromString(sec.getUserPrincipal().getName());
         boolean isAdmin = sec.isUserInRole("ADMIN");
 
-        if (parts == null || parts.isEmpty()) {
+        java.io.InputStream stream = null;
+        if (parts != null && !parts.isEmpty()) {
+            jakarta.ws.rs.core.EntityPart filePart = parts.stream()
+                    .filter(p -> "file".equalsIgnoreCase(p.getName()))
+                    .findFirst()
+                    .orElseGet(() -> parts.stream()
+                            .filter(p -> p.getFileName().isPresent())
+                            .findFirst()
+                            .orElse(parts.get(0)));
+            stream = filePart.getContent();
+        } else if (request != null) {
+            jakarta.servlet.http.Part servletPart = request.getPart("file");
+            if (servletPart == null && request.getParts() != null && !request.getParts().isEmpty()) {
+                servletPart = request.getParts().iterator().next();
+            }
+            if (servletPart != null) {
+                stream = servletPart.getInputStream();
+            }
+        }
+
+        if (stream == null) {
             throw new BadRequestException("Part 'file' manquante dans le formulaire");
         }
 
-        jakarta.ws.rs.core.EntityPart filePart = parts.stream()
-                .filter(p -> "file".equalsIgnoreCase(p.getName()))
-                .findFirst()
-                .orElseThrow(() -> new BadRequestException("Part 'file' manquante dans le formulaire"));
-
-        return fieldService.uploadPhoto(id, callerId, isAdmin, filePart.getContent());
+        return fieldService.uploadPhoto(id, callerId, isAdmin, stream);
     }
 
     @DELETE
