@@ -34,6 +34,7 @@ import {
   getAdminFields,
   createField,
   updateField,
+  deleteField,
   uploadFieldPhoto,
   deleteFieldPhoto,
   reviewField,
@@ -75,6 +76,7 @@ function AdminPageContent() {
   const [bookingStatusFilter, setBookingStatusFilter] = useState<string>("ALL");
   const [rejectModal, setRejectModal] = useState<{ id: string } | null>(null);
   const [rejectReason, setRejectReason] = useState("");
+  const [deleteFieldModal, setDeleteFieldModal] = useState<Field | null>(null);
 
   // Field create/edit modal
   const [showFieldModal, setShowFieldModal] = useState(false);
@@ -231,6 +233,23 @@ function AdminPageContent() {
     },
     onError: (err: unknown) => {
       const msg = err instanceof Error ? err.message : "Erreur mise à jour statut terrain";
+      setFeedback({ text: msg, error: true });
+    },
+  });
+
+  const deleteFieldMut = useMutation({
+    mutationFn: (id: string) => deleteField(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-fields"] });
+      qc.invalidateQueries({ queryKey: ["admin-stats"] });
+      qc.invalidateQueries({ queryKey: ["fields"] });
+      qc.invalidateQueries({ queryKey: ["public-fields"] });
+      setDeleteFieldModal(null);
+      setFeedback({ text: "Terrain supprimé avec succès !" });
+    },
+    onError: (err: unknown) => {
+      const msg = err instanceof Error ? err.message : "Erreur lors de la suppression du terrain";
+      setDeleteFieldModal(null);
       setFeedback({ text: msg, error: true });
     },
   });
@@ -479,6 +498,15 @@ function AdminPageContent() {
                             Désactiver
                           </Button>
                         )}
+                        <Button
+                          size="sm"
+                          variant="danger"
+                          onClick={() => setDeleteFieldModal(f)}
+                          aria-label={`Supprimer ${f.name}`}
+                        >
+                          <Trash size={14} weight="bold" />
+                          Supprimer
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -1023,6 +1051,41 @@ function AdminPageContent() {
                   </Button>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+
+        {/* ── MODAL CONFIRMATION SUPPRESSION TERRAIN ── */}
+        {deleteFieldModal && (
+          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+            <div className="rounded-3xl border border-orange-sifflet/30 bg-encre/95 backdrop-blur-2xl p-6 shadow-2xl max-w-md w-full space-y-4">
+              <h2 className="font-display font-black text-2xl uppercase text-craie">
+                Supprimer ce terrain ?
+              </h2>
+              <p className="text-sm font-sans text-craie/75 leading-relaxed">
+                Vous êtes sur le point de supprimer définitivement <strong className="text-craie">{deleteFieldModal.name}</strong>.
+                Cette action est irréversible.
+              </p>
+              <div className="flex justify-end gap-2 pt-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  onClick={() => setDeleteFieldModal(null)}
+                >
+                  Annuler
+                </Button>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  type="button"
+                  loading={deleteFieldMut.isPending}
+                  onClick={() => deleteFieldMut.mutate(deleteFieldModal.id)}
+                >
+                  <Trash size={14} weight="bold" />
+                  Supprimer définitivement
+                </Button>
+              </div>
             </div>
           </div>
         )}
