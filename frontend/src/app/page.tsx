@@ -312,57 +312,18 @@ export default function HomePage() {
                 </div>
               </motion.div>
 
-              {/* Colonne droite : Panneau Tableau d'affichage qui déborde */}
+              {/* Colonne droite : Logo sur desktop uniquement */}
               <motion.div
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.5, delay: 0.1 }}
-                className="lg:col-span-5"
+                className="hidden lg:flex lg:col-span-5 items-center justify-center"
               >
-                <Card variant="pitch" watermark="09" className="p-6 sm:p-7 space-y-6">
-                  <div className="flex items-center justify-between border-b border-[#F4F1E8]/15 pb-3">
-                    <span className="text-xs font-bold uppercase tracking-widest text-[#C6FF3D]">
-                      Tableau de match · Ce soir
-                    </span>
-                    <Chip variant="alert" icon={<Flame size={11} weight="fill" />}>
-                      En direct
-                    </Chip>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="border border-[#F4F1E8]/15 bg-[#0B1F14] p-4 rounded-sm">
-                      <div className="text-[11px] uppercase tracking-wider text-[#F4F1E8]/55">
-                        Prochain créneau
-                      </div>
-                      <div className="font-display font-black text-4xl text-[#C6FF3D] tabular-nums mt-1">
-                        20:00
-                      </div>
-                    </div>
-                    <div className="border border-[#F4F1E8]/15 bg-[#0B1F14] p-4 rounded-sm">
-                      <div className="text-[11px] uppercase tracking-wider text-[#F4F1E8]/55">
-                        Terrains ouverts
-                      </div>
-                      <div className="font-display font-black text-4xl text-[#F4F1E8] tabular-nums mt-1">
-                        {fieldsLoading ? "—" : String(fields.length).padStart(2, "0")}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2 text-sm text-[#F4F1E8]/75">
-                    <div className="flex items-center justify-between py-1.5 border-b border-[#F4F1E8]/10">
-                      <span>Formats dispos</span>
-                      <span className="font-bold text-[#F4F1E8]">5v5 · 7v7 · 11v11</span>
-                    </div>
-                    <div className="flex items-center justify-between py-1.5 border-b border-[#F4F1E8]/10">
-                      <span>Éclairage nocturne</span>
-                      <span className="font-bold text-[#C6FF3D]">Jusqu&apos;à 23h00</span>
-                    </div>
-                    <div className="flex items-center justify-between py-1.5">
-                      <span>Partage d&apos;équipe</span>
-                      <span className="font-bold text-[#F4F1E8]">Lien &amp; jauge joueurs</span>
-                    </div>
-                  </div>
-                </Card>
+                <img
+                  src="/logo_acceuil.png"
+                  alt="FootBook Taroudant"
+                  className="w-96 h-96 xl:w-[500px] xl:h-[500px] object-contain"
+                />
               </motion.div>
             </section>
           )}
