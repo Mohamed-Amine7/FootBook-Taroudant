@@ -86,7 +86,7 @@ function TopNavContent() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-craie/10 bg-encre/90 backdrop-blur-xl shadow-lg shadow-black/20 overflow-x-hidden">
+    <header className="sticky top-0 z-50 border-b border-craie/10 bg-encre/90 backdrop-blur-xl shadow-lg shadow-black/20 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
         {/* Logo */}
         <Link
