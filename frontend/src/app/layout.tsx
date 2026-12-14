@@ -11,6 +11,10 @@ export const metadata: Metadata = {
   },
   description: "Réservez vos terrains de football (5 vs 5, 7 vs 7, 11 vs 11) en quelques clics.",
   keywords: ["football", "réservation", "terrain", "foot à 5", "foot à 7", "sport"],
+  icons: {
+    icon: "/logo.webp",
+    apple: "/logo.webp",
+  },
   openGraph: {
     type: "website",
     locale: "fr_FR",

@@ -94,9 +94,11 @@ function TopNavContent() {
           className="flex items-center gap-2 sm:gap-2.5 group shrink-0"
           aria-label="FootBook Taroudant — Accueil"
         >
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-sm bg-vert-projecteur text-encre flex items-center justify-center font-black group-hover:scale-105 transition-transform duration-200">
-            <SoccerBall size={18} weight="fill" />
-          </div>
+          <img
+            src="/logo.webp"
+            alt="FootBook"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-sm object-cover group-hover:scale-105 transition-transform duration-200"
+          />
           <span className="font-display text-xl sm:text-2xl font-black text-craie tracking-tight uppercase">
             FOOT<span className="text-vert-projecteur">BOOK</span>
           </span>

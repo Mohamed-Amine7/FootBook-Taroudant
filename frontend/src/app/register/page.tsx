@@ -144,9 +144,11 @@ function RegisterContent() {
           <div className="hidden lg:flex flex-col justify-between p-10 bg-gradient-to-br from-nuit-pelouse/90 via-encre/90 to-encre border-r border-craie/10 relative">
             <div className="space-y-6">
               <Link href="/" className="inline-flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-vert-projecteur text-encre flex items-center justify-center font-black shadow-md shadow-vert-projecteur/20">
-                  <SoccerBall size={20} weight="fill" />
-                </div>
+                <img
+                  src="/logo.webp"
+                  alt="FootBook"
+                  className="w-9 h-9 rounded-sm object-cover"
+                />
                 <span className="font-display text-2xl font-black text-craie tracking-tight uppercase">
                   FOOT<span className="text-vert-projecteur">BOOK</span>
                 </span>

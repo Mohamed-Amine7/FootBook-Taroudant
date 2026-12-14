@@ -1,4 +1,4 @@
-import { EnvelopeSimple, Phone, ShieldCheck, SoccerBall } from "@phosphor-icons/react";
+import { EnvelopeSimple, Phone, ShieldCheck } from "@phosphor-icons/react";
 import Link from "next/link";
 
 export function Footer() {
@@ -10,9 +10,11 @@ export function Footer() {
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-left">
         <div className="space-y-2 max-w-sm">
           <div className="flex items-center justify-center md:justify-start gap-2">
-            <div className="w-7 h-7 rounded-lg bg-vert-projecteur text-encre flex items-center justify-center font-black">
-              <SoccerBall size={16} weight="fill" />
-            </div>
+            <img
+              src="/logo.webp"
+              alt="FootBook"
+              className="w-7 h-7 rounded-sm object-cover"
+            />
             <span className="font-display text-xl font-black text-craie tracking-tight uppercase">
               FOOT<span className="text-vert-projecteur">BOOK</span>
             </span>
