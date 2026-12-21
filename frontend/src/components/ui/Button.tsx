@@ -80,7 +80,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ) : (
           icon
         )}
-        <span>{children}</span>
+        <span className="inline-flex items-center justify-center gap-2">{children}</span>
       </motion.button>
     );
   }

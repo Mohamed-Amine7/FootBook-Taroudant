@@ -49,12 +49,12 @@ public class AdminBootstrapService {
                 .or(() -> Optional.ofNullable(System.getProperty("admin.email")))
                 .map(String::trim)
                 .map(String::toLowerCase)
-                .orElse("admin@footbook.ma");
+                .orElse("ensiasd@admin.ma");
 
         String password = adminPasswordConfig
                 .or(() -> Optional.ofNullable(System.getenv("ADMIN_PASSWORD")))
                 .or(() -> Optional.ofNullable(System.getProperty("admin.password")))
-                .orElse("footbook123");
+                .orElse("ENSIASD2026");
 
         if (email.isBlank() || !EMAIL_PATTERN.matcher(email).matches() ||
                 password.length() < 8 || password.length() > 72) {

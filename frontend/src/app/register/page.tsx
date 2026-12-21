@@ -359,17 +359,6 @@ function RegisterContent() {
                 </div>
               </div>
 
-              {/* Role badge */}
-              <div className="rounded-xl border border-craie/10 bg-nuit-pelouse/60 p-3 text-[11px] font-mono text-craie/70 space-y-1">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-vert-projecteur" />
-                  <span>Inscription automatique avec le rôle <strong className="text-vert-projecteur">Joueur</strong>.</span>
-                </div>
-                <div className="text-[10px] text-craie/50">
-                  Vous gérez un complexe de football ? Contactez notre administrateur.
-                </div>
-              </div>
-
               <div className="pt-2">
                 <Button
                   variant="booking"

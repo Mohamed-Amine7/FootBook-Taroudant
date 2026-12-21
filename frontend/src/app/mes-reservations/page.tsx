@@ -10,6 +10,7 @@ import {
   WarningCircle,
   Plus,
   Repeat,
+  X,
 } from "@phosphor-icons/react";
 import { ProtectedRoute } from "@/context/AuthContext";
 import { getMyBookings, cancelBooking } from "@/services/bookings.service";
@@ -17,6 +18,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { PitchSkeleton } from "@/components/ui/PitchSkeleton";
+import { TicketCard } from "@/components/booking/TicketCard";
 import { formatDateTime, formatDate, money } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Booking, BookingStatus } from "@/lib/types";
@@ -33,6 +35,7 @@ export default function MesReservationsPage() {
   const qc = useQueryClient();
   const [activeTab, setActiveTab] = useState<BookingStatus | "ALL">("ALL");
   const [feedback, setFeedback] = useState<{ text: string; error?: boolean } | null>(null);
+  const [selectedTicket, setSelectedTicket] = useState<Booking | null>(null);
   const [nowMs, setNowMs] = useState<number | null>(null);
 
   useEffect(() => {
@@ -194,6 +197,14 @@ export default function MesReservationsPage() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                      <Button
+                        variant="booking"
+                        size="sm"
+                        onClick={() => setSelectedTicket(b)}
+                      >
+                        <TicketIcon size={15} weight="bold" />
+                        Ticket QR
+                      </Button>
                       {b.fieldId && (
                         <Link href={`/terrains/${b.fieldId}`}>
                           <Button variant="outline" size="sm">
@@ -219,6 +230,25 @@ export default function MesReservationsPage() {
             </div>
           )}
         </div>
+
+        {/* Modal Ticket QR & Téléchargement */}
+        {selectedTicket && (
+          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+            <div className="max-w-xl w-full space-y-3 my-8">
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setSelectedTicket(null)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-[#07140D] border border-[#F4F1E8]/20 text-xs font-bold uppercase text-[#F4F1E8] hover:border-[#C6FF3D] cursor-pointer"
+                >
+                  <X size={14} weight="bold" />
+                  Fermer
+                </button>
+              </div>
+              <TicketCard booking={selectedTicket} />
+            </div>
+          </div>
+        )}
       </div>
     </ProtectedRoute>
   );

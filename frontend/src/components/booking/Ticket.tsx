@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Copy, ShareNetwork, UsersThree, MapPin, Calendar, Clock } from "@phosphor-icons/react";
+import { useRef, useState } from "react";
+import { Check, Copy, ShareNetwork, UsersThree, MapPin, Calendar, Clock, DownloadSimple } from "@phosphor-icons/react";
+import { toPng } from "html-to-image";
 import { formatDateTime, money } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { RealQRCode } from "./RealQRCode";
 
 interface TicketProps {
   bookingId?: string;
@@ -41,11 +43,13 @@ export function Ticket({
   statusLabel = "Feuille de match",
   playerCountDefault,
 }: TicketProps) {
+  const ticketRef = useRef<HTMLDivElement>(null);
   const [playersCount, setPlayersCount] = useState(
     playerCountDefault ?? getPlayersFromFormat(fieldType)
   );
   const [paidPlayers, setPaidPlayers] = useState(1);
   const [copied, setCopied] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
   const sharePerPlayer = Math.ceil(totalAmount / Math.max(1, playersCount));
   const paidRatio = Math.min(100, Math.round((paidPlayers / Math.max(1, playersCount)) * 100));
@@ -54,6 +58,39 @@ export function Ticket({
     typeof window !== "undefined"
       ? `${window.location.origin}/reserver${bookingId ? `?ref=${bookingId}` : ""}`
       : "";
+
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://taroufoot.ma";
+  const qrParams = new URLSearchParams({
+    ref: bookingId ?? "PREVIEW",
+    field: fieldName,
+    start: startAt,
+    amount: String(totalAmount),
+    currency,
+    status: "CONFIRMED",
+  });
+  if (homeTeamName) qrParams.set("home", homeTeamName);
+  if (awayTeamName) qrParams.set("away", awayTeamName);
+  const qrPayload = `${origin}/ticket?${qrParams.toString()}`;
+
+  const handleDownloadPng = async () => {
+    if (!ticketRef.current || downloading) return;
+    setDownloading(true);
+    try {
+      const dataUrl = await toPng(ticketRef.current, {
+        cacheBust: true,
+        pixelRatio: 2,
+        backgroundColor: "#F4F1E8",
+      });
+      const link = document.createElement("a");
+      link.download = `ticket-taroufoot-${bookingId ? bookingId.slice(0, 8) : "match"}.png`;
+      link.href = dataUrl;
+      link.click();
+    } catch {
+      // ignore export error
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   const handleCopyInvite = async () => {
     const text = `Coup d'envoi à ${fieldName} (${formatDateTime(startAt)}) — ${sharePerPlayer} ${currency}/joueur. Rejoins le match : ${shareUrl}`;
@@ -66,11 +103,12 @@ export function Ticket({
     }
   };
 
-  // Motif QR déterministe basé sur l'ID
-  const seed = (bookingId ?? fieldName).split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
-
   return (
-    <div className="relative bg-[#F4F1E8] text-[#0B1F14] border-2 border-[#07140D] shadow-[6px_6px_0_#07140D] rounded-sm overflow-hidden">
+    <div className="space-y-3">
+      <div
+        ref={ticketRef}
+        className="relative bg-[#F4F1E8] text-[#0B1F14] border-2 border-[#07140D] shadow-[6px_6px_0_#07140D] rounded-sm overflow-hidden"
+      >
       {/* En-tête billet */}
       <div className="bg-[#07140D] text-[#F4F1E8] px-5 py-4 flex items-center justify-between gap-3">
         <div>
@@ -140,32 +178,19 @@ export function Ticket({
             )}
           </div>
 
-          {/* QR Code SVG stylisé */}
-          <svg
-            width="68"
-            height="68"
-            viewBox="0 0 70 70"
-            className="shrink-0 bg-[#F4F1E8] border-2 border-[#0B1F14] p-1"
-            aria-label="QR Code du ticket"
-          >
-            {Array.from({ length: 7 }).map((_, r) =>
-              Array.from({ length: 7 }).map((__, c) => {
-                const corner =
-                  (r < 2 && c < 2) || (r < 2 && c > 4) || (r > 4 && c < 2);
-                const active = corner || ((seed + r * 7 + c * 13) % 3 !== 0);
-                return active ? (
-                  <rect
-                    key={`${r}-${c}`}
-                    x={c * 10}
-                    y={r * 10}
-                    width="9"
-                    height="9"
-                    fill="#0B1F14"
-                  />
-                ) : null;
-              })
-            )}
-          </svg>
+          {/* QR Code réel */}
+          <div className="flex flex-col items-center gap-1 shrink-0">
+            <RealQRCode
+              value={qrPayload}
+              size={120}
+              darkColor="#0B1F14"
+              lightColor="#FFFFFF"
+              className="shrink-0 border-2 border-[#0B1F14] bg-white p-1.5 rounded-sm"
+            />
+            <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-[#0B1F14]/60">
+              Scanner pour vérifier
+            </span>
+          </div>
         </div>
 
         {/* Invite ton équipe & partage du coût */}
@@ -232,6 +257,17 @@ export function Ticket({
           </button>
         </div>
       </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={handleDownloadPng}
+        disabled={downloading}
+        className="min-h-[44px] w-full flex items-center justify-center gap-2 bg-[#C9E86B] hover:bg-[#b8db56] text-[#101C19] font-display font-black text-xs uppercase tracking-wider rounded-sm border-2 border-[#07140D] shadow-[4px_4px_0_#07140D] transition-all cursor-pointer disabled:opacity-60"
+      >
+        <DownloadSimple size={16} weight="bold" />
+        <span>{downloading ? "Export en cours…" : "Télécharger le ticket (Image PNG)"}</span>
+      </button>
     </div>
   );
 }
