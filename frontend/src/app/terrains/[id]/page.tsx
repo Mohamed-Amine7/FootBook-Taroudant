@@ -315,7 +315,7 @@ export default function TerrainDetailPage({ params }: Props) {
                       : router.push(`/login?redirect=${encodeURIComponent(`/reserver?fieldId=${field.id}`)}`)
                   }
                 >
-                  {isAuthenticated ? "Bloquer ce terrain" : "Se connecter pour réserver"}
+                  {isAuthenticated ? "Réserver ce terrain" : "Se connecter pour réserver"}
                 </Button>
 
                 <div className="border border-[#F4F1E8]/15 bg-[#0B1F14] p-3.5 space-y-1.5 text-xs text-[#F4F1E8]/75">
