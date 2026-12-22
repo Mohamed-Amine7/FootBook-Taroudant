@@ -140,10 +140,15 @@ export interface Match {
 export interface Booking {
   id: string;
   matchId: string;
+  homeTeamName?: string;
+  awayTeamName?: string;
   userId: string;
   userName?: string;
   fieldId: string;
   fieldName?: string;
+  fieldAddress?: string;
+  fieldCity?: string;
+  fieldType?: string;
   startAt: string;
   endAt: string;
   totalAmount: number;

@@ -70,6 +70,7 @@ export function Ticket({
   });
   if (homeTeamName) qrParams.set("home", homeTeamName);
   if (awayTeamName) qrParams.set("away", awayTeamName);
+  if (address) qrParams.set("address", `${address}, Taroudant`);
   const qrPayload = `${origin}/ticket?${qrParams.toString()}`;
 
   const handleDownloadPng = async () => {

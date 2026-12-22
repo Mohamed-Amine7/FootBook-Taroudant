@@ -27,6 +27,7 @@ function TicketVerifyContent() {
   const status = (params.get("status") ?? "CONFIRMED").toUpperCase();
   const home = params.get("home");
   const away = params.get("away");
+  const address = params.get("address");
 
   const isConfirmed = status === "CONFIRMED";
   const isPending = status === "PENDING";
@@ -99,6 +100,11 @@ function TicketVerifyContent() {
               <MapPin size={18} className="text-[#C9E86B] shrink-0" />
               <span>{field}</span>
             </p>
+            {address && (
+              <p className="font-mono text-xs text-[#E9E8DF]/65 mt-1 pl-6">
+                Complexe : {address}
+              </p>
+            )}
           </div>
 
           {(home || away) && (

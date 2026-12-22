@@ -38,6 +38,15 @@ export function TicketCard({ booking, className }: TicketCardProps) {
       ? "text-red-400"
       : "text-craie/50";
 
+  const addressText = [booking.fieldAddress, booking.fieldCity || "Taroudant"]
+    .filter(Boolean)
+    .join(", ");
+
+  const durationMinutes = Math.max(
+    0,
+    Math.round((new Date(booking.endAt).getTime() - new Date(booking.startAt).getTime()) / 60000)
+  );
+
   const origin = typeof window !== "undefined" ? window.location.origin : "https://taroufoot.ma";
   const qrParams = new URLSearchParams({
     ref: booking.id,
@@ -48,6 +57,9 @@ export function TicketCard({ booking, className }: TicketCardProps) {
     currency: booking.currency,
     status: booking.status,
   });
+  if (booking.homeTeamName) qrParams.set("home", booking.homeTeamName);
+  if (booking.awayTeamName) qrParams.set("away", booking.awayTeamName);
+  if (addressText) qrParams.set("address", addressText);
   const qrPayload = `${origin}/ticket?${qrParams.toString()}`;
 
   const handleDownloadImage = async () => {
@@ -112,7 +124,21 @@ export function TicketCard({ booking, className }: TicketCardProps) {
         <div className="px-6 py-4 flex items-stretch gap-4">
           {/* Infos principales */}
           <div className="flex-1 space-y-4">
-            {/* Date et heure */}
+            {/* Affiche du match */}
+            {(booking.homeTeamName || booking.awayTeamName) && (
+              <div className="border-b-2 border-dashed border-encre/20 pb-3">
+                <div className="text-[10px] font-bold text-encre/50 uppercase tracking-widest mb-0.5">
+                  Affiche du match
+                </div>
+                <div className="font-display text-2xl font-black text-encre uppercase leading-tight">
+                  {booking.homeTeamName ?? "Équipe A"}{" "}
+                  <span className="text-orange-sifflet">VS</span>{" "}
+                  {booking.awayTeamName ?? "Équipe B"}
+                </div>
+              </div>
+            )}
+
+            {/* Date, heure et durée */}
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <div className="text-xs font-bold text-encre/40 uppercase tracking-widest mb-1">Date</div>
@@ -121,14 +147,26 @@ export function TicketCard({ booking, className }: TicketCardProps) {
                 </div>
               </div>
               <div>
-                <div className="text-xs font-bold text-encre/40 uppercase tracking-widest mb-1">Horaire</div>
-                <div className="font-mono text-2xl font-black text-encre tracking-wider">
+                <div className="text-xs font-bold text-encre/40 uppercase tracking-widest mb-1">
+                  Horaire {durationMinutes > 0 ? `(${durationMinutes} min)` : ""}
+                </div>
+                <div className="font-mono text-xl font-black text-encre tracking-wider">
                   {formatTime(booking.startAt)}
                   <span className="text-encre/40"> – </span>
                   {formatTime(booking.endAt)}
                 </div>
               </div>
             </div>
+
+            {/* Complexe */}
+            {addressText && (
+              <div>
+                <div className="text-xs font-bold text-encre/40 uppercase tracking-widest mb-0.5">Complexe</div>
+                <div className="font-mono text-sm font-bold text-encre">
+                  {booking.fieldName ? `${booking.fieldName} · ` : ""}{addressText}
+                </div>
+              </div>
+            )}
 
             {/* Prix */}
             <div>
