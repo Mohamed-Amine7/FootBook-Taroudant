@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -66,6 +66,12 @@ function AdminPageContent() {
 
   const activeTab = searchParams.get("tab") ?? "fields";
   const [feedback, setFeedback] = useState<{ text: string; error?: boolean } | null>(null);
+
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = setTimeout(() => setFeedback(null), 4000);
+    return () => clearTimeout(timer);
+  }, [feedback]);
 
   // Users filters
   const [userSearch, setUserSearch] = useState("");
@@ -375,10 +381,12 @@ function AdminPageContent() {
 
         {feedback && (
           <div
-            className={`p-4 rounded-2xl border font-mono text-xs flex items-center gap-3 backdrop-blur-md ${
+            role="status"
+            aria-live="polite"
+            className={`fixed bottom-6 left-4 sm:left-6 z-50 max-w-sm p-4 rounded-2xl border font-mono text-xs flex items-center gap-3 backdrop-blur-xl shadow-2xl ${
               feedback.error
-                ? "border-orange-sifflet/40 bg-orange-sifflet/10 text-orange-sifflet"
-                : "border-vert-projecteur/40 bg-vert-projecteur/10 text-vert-projecteur"
+                ? "border-orange-sifflet/40 bg-encre/95 text-orange-sifflet"
+                : "border-vert-projecteur/40 bg-encre/95 text-vert-projecteur"
             }`}
           >
             {feedback.error ? <WarningCircle size={20} weight="bold" /> : <CheckCircle size={20} weight="bold" />}
