@@ -14,7 +14,6 @@ import {
   MapPin,
 } from "@phosphor-icons/react";
 import { FieldCard } from "@/components/ui/FieldCard";
-import { PitchPlan } from "@/components/booking/PitchPlan";
 import { PitchSkeleton } from "@/components/ui/PitchSkeleton";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -56,11 +55,6 @@ function TerrainsContent() {
     }),
     [format, maxPrice, indoorOnly, lightsOnly]
   );
-
-  const { data: allFields = [] } = useQuery({
-    queryKey: ["fields-all"],
-    queryFn: () => getFields(),
-  });
 
   const { data: rawFields = [], isLoading } = useQuery({
     queryKey: ["fields", queryFilters],
@@ -149,14 +143,6 @@ function TerrainsContent() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-        {/* ── Plan du complexe interactif ─────────────────────────── */}
-        <PitchPlan
-          fields={allFields}
-          selectedFormat={format}
-          onSelectFormat={setFormat}
-          onSelectField={(fieldId) => router.push(`/terrains/${fieldId}`)}
-        />
-
         {/* ── Barre de filtres tactiles ───────────────────────────── */}
         <div className="border border-[#F4F1E8]/15 bg-[#07140D] p-4 rounded-sm space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
